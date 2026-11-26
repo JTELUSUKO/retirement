@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { runMonteCarlo } from './monteCarlo'
 import { projectPlan } from './projection'
 import {
+  benefitStartAges,
   deceasedBasis,
   householdAt,
   householdSocialSecurityMonthly,
   planEndAge,
   socialSecurityAt,
+  socialSecurityByPerson,
   survivorAgeFactor,
   survivorFromAge,
 } from './survivor'
@@ -157,5 +159,38 @@ describe('SSA survivor benefit rules', () => {
     }
     expect(socialSecurityAt(young, 66)).toBe(0) // spouse 63
     expect(socialSecurityAt(young, 70)).toBeCloseTo(2_000 * 12) // spouse 67
+  })
+})
+
+describe('when each benefit starts', () => {
+  const pair: Plan = { ...couple, currentAge: 60, spouseCurrentAge: 55, socialSecurityClaimAge: 64, spouseClaimAge: 62 }
+
+  it('starts each own benefit at its claiming age, on your timeline', () => {
+    expect(benefitStartAges(pair)).toEqual({ you: 64, spouse: 67 })
+  })
+
+  it('starts a spousal top-up only once both have claimed', () => {
+    // Spouse has no record: their top-up waits for both claims; same for you with no record
+    expect(benefitStartAges({ ...pair, spouseSocialSecurityAtFRA: 0 }).spouse).toBe(67)
+    expect(benefitStartAges({ ...pair, spouseSocialSecurityAtFRA: 0, socialSecurityClaimAge: 69 }).spouse).toBe(69)
+    expect(benefitStartAges({ ...pair, socialSecurityAtFRA: 0 }).you).toBe(67)
+  })
+
+  it('gives no start to someone with no benefit and no top-up', () => {
+    expect(benefitStartAges({ ...pair, socialSecurityAtFRA: 0, spouseSocialSecurityAtFRA: 0 })).toEqual({ you: Infinity, spouse: Infinity })
+    expect(benefitStartAges({ ...pair, filingStatus: 'single' })).toEqual({ you: 64, spouse: Infinity })
+    expect(benefitStartAges({ ...pair, filingStatus: 'single', socialSecurityAtFRA: 0 }).you).toBe(Infinity)
+  })
+
+  it('matches when the engine first pays each person', () => {
+    const cases: Plan[] = [pair, { ...pair, spouseSocialSecurityAtFRA: 0 }, { ...pair, socialSecurityAtFRA: 0 }]
+    for (const p of cases) {
+      const starts = benefitStartAges(p)
+      const firstPaid = (who: 'you' | 'spouse') => {
+        for (let age = p.currentAge; age <= 90; age++) if (socialSecurityByPerson(p, age)[who] > 0) return age
+        return Infinity
+      }
+      expect({ you: firstPaid('you'), spouse: firstPaid('spouse') }).toEqual(starts)
+    }
   })
 })

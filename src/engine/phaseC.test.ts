@@ -151,6 +151,19 @@ describe('spending guardrails', () => {
     expect(years.slice(0, 3).every((y) => y.spendingFactor === 1)).toBe(true)
   })
 
+  it("waits for a spouse's spousal top-up, which starts once both have claimed", () => {
+    // Your spouse has no record and is 5 years younger, claiming at 62: the top-up starts at your 67, not your 62
+    const p: Plan = {
+      ...plan(), filingStatus: 'married', spouseCurrentAge: 60, spouseClaimAge: 62, spouseSocialSecurityAtFRA: 0,
+      socialSecurityAtFRA: 2_000, socialSecurityClaimAge: 65,
+    }
+    // The starting rate is set at 67 (21.4k ÷ 941.6k ≈ 2.3%), so a 20% drop that year pushes it past the band and cuts.
+    // Set at 65, before the top-up (29.2k ÷ 1M ≈ 2.9%), the same drop would stay inside the band.
+    const years = path(p, [0, 0, -0.2])
+    expect(years[2].spendingFactor).toBe(1)
+    expect(years[3].spendingFactor).toBeCloseTo(0.9)
+  })
+
   it('never lowers the chance of success compared with fixed spending', () => {
     const p: Plan = {
       ...plan(), annualSpending: 55_000, socialSecurityAtFRA: 2_000, socialSecurityClaimAge: 67,

@@ -1,4 +1,4 @@
-import { applyScenario, spouseOffset, TAX_CONFIG, validatePlan, type Plan } from '../engine'
+import { applyScenario, benefitStartAges, spouseOffset, TAX_CONFIG, validatePlan, type Plan } from '../engine'
 import { stopsEarningEarly } from './socialSecurityNotes'
 import { BORDERLINE_PCT, STRONG_PCT, VERDICT_WORD, verdictFor } from './levers'
 
@@ -64,32 +64,25 @@ export function heatmapGrid(plan: Plan): HeatGrid {
   return { retireAges, claimAges, cells }
 }
 
-/**
- * Your age when your spouse's first benefit starts, as the engine pays it (survivor.ts): their own from their claiming
- * age, or with none of their own, a spousal top-up on your record once both have claimed. Infinity if they get none.
- */
-function spouseBenefitStart(plan: Plan, claimAge: number): number {
-  if (plan.filingStatus !== 'married') return Infinity
-  const ownClaim = plan.spouseClaimAge - spouseOffset(plan)
-  if (plan.spouseSocialSecurityAtFRA > 0) return ownClaim
-  return plan.socialSecurityAtFRA > 0 ? Math.max(ownClaim, claimAge) : Infinity
-}
+/** Your age when each person's first benefit starts if you claim at `claimAge` (see benefitStartAges in the engine) */
+const startsAt = (plan: Plan, claimAge: number) => benefitStartAges({ ...plan, socialSecurityClaimAge: claimAge })
 
 /**
  * Whether a benefit (yours or your spouse's) would start while you're still working at these ages, which is when
  * the earnings limit and the plan's pay come into it
  */
 export function claimsWhileWorking(plan: Plan, retirementAge: number, claimAge: number): boolean {
+  const starts = startsAt(plan, claimAge)
   // Retiring now leaves no working years
-  return plan.currentAge < retirementAge && Math.min(claimAge, spouseBenefitStart(plan, claimAge)) < retirementAge
+  return plan.currentAge < retirementAge && Math.min(starts.you, starts.spouse) < retirementAge
 }
 
 /** Whether one of those benefits would start before full retirement age, so the earnings limit could withhold it */
 export function earningsLimitApplies(plan: Plan, retirementAge: number, claimAge: number): boolean {
   const { fullRetirementAge } = TAX_CONFIG.socialSecurity
-  const yours = claimAge < Math.min(retirementAge, fullRetirementAge)
-  const spouseStart = spouseBenefitStart(plan, claimAge)
-  const spouses = spouseStart < retirementAge && spouseStart + spouseOffset(plan) < fullRetirementAge
+  const starts = startsAt(plan, claimAge)
+  const yours = starts.you < Math.min(retirementAge, fullRetirementAge)
+  const spouses = starts.spouse < retirementAge && starts.spouse + spouseOffset(plan) < fullRetirementAge
   return plan.currentAge < retirementAge && (yours || spouses)
 }
 

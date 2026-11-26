@@ -97,6 +97,23 @@ function withSpousal(p: Person, other: Person, yourAge: number): number {
   return own + excess * spousalFactor(Math.max(p.claimAge, ageWhenOtherFiles) + p.amountAge - p.claimAge)
 }
 
+/**
+ * Your age when each person's first benefit is paid while both are alive, as withSpousal pays it: their own from their
+ * claiming age, or with none of their own, a spousal top-up once both have claimed. Infinity for someone who gets none.
+ * Survivor benefits after a death aren't covered.
+ */
+export function benefitStartAges(plan: Plan): ClaimAges {
+  const { you, spouse } = people(plan)
+  const offset = spouseOffset(plan)
+  // Claiming ages on your timeline
+  const youFiles = you.claimAge
+  const spouseFiles = spouse.claimAge - offset
+  const start = (p: Person, files: number, other: Person, otherFiles: number) =>
+    p.pia > 0 ? files : 0.5 * other.pia - p.pia > 0 ? Math.max(files, otherFiles) : Infinity
+  if (!isCouple(plan)) return { you: you.pia > 0 ? youFiles : Infinity, spouse: Infinity }
+  return { you: start(you, youFiles, spouse, spouseFiles), spouse: start(spouse, spouseFiles, you, youFiles) }
+}
+
 /** Monthly benefit the deceased's record supports for a survivor (before the survivor's own age reduction). */
 export function deceasedBasis(pia: number, claimAge: number, deathAge: number): number {
   if (deathAge >= claimAge) {

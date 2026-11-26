@@ -68,6 +68,22 @@ describe('heatmap grid', () => {
     expect(earningsLimitApplies(couple, 67, 67)).toBe(false)
   })
 
+  it('times your spousal top-up, with no benefit of your own, by when your spouse claims', () => {
+    // You have no record; your spouse is 5 years younger with a benefit, claiming at 67 (your 72)
+    const couple: Plan = { ...plan, socialSecurityAtFRA: 0, filingStatus: 'married', spouseCurrentAge: 50, spouseClaimAge: 67, spouseSocialSecurityAtFRA: 2000 }
+    expect(claimsWhileWorking(couple, 65, 62)).toBe(false)
+    expect(earningsLimitApplies(couple, 65, 62)).toBe(false)
+    // A spouse 2 years younger claims at 62, your 64: your top-up starts then, before you retire at 65
+    const sooner = { ...couple, spouseCurrentAge: 53, spouseClaimAge: 62 }
+    expect(claimsWhileWorking(sooner, 65, 62)).toBe(true)
+    expect(earningsLimitApplies(sooner, 65, 62)).toBe(true)
+    // Neither of you has a benefit: nothing starts
+    const none = { ...couple, spouseSocialSecurityAtFRA: 0 }
+    expect(claimsWhileWorking(none, 65, 62)).toBe(false)
+    expect(earningsLimitApplies(none, 65, 62)).toBe(false)
+    expect(claimsWhileWorking({ ...plan, socialSecurityAtFRA: 0 }, 65, 62)).toBe(false)
+  })
+
   it('notices nothing when retiring now, with no working years left', () => {
     const now = { ...plan, currentAge: 66, retirementAge: 66, socialSecurityClaimAge: 62 }
     expect(claimsWhileWorking(now, 66, 62)).toBe(false)

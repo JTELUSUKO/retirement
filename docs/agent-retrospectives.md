@@ -2,6 +2,19 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-11-26: One benefit-start helper for the heatmap and guardrails, after a review of 9ae3009 (uncommitted)
+
+1. **What was difficult to find?** How the guardrail timing bug shows up. Guardrails never raise spending above the
+   plan, so starting them before a spousal top-up arrives doesn't cause a raise. It sets the starting withdrawal rate
+   too high, so a later drop doesn't cause the cut it should. The first two versions of the test passed on the old code
+   too. Run a new test against `git show HEAD:<file>` before trusting it.
+2. **What documentation was missing?** That `benefitStartAges` in `survivor.ts` is now the one place for "when does
+   each person's benefit start". It doesn't cover survivor benefits after a death, so the heatmap notes still ignore
+   the survivor setting.
+3. **What would help next time?** `npm run e2e -- e2e/a11y.spec.ts` reruns one spec through the proper build. Firefox
+   sometimes crashes at launch (`browserType.launch: Target page, context or browser has been closed`); rerun
+   the spec before looking at the code.
+
 ## 2026-11-19: Privacy policy page and a Terms of Use / Privacy Policy link row in every footer
 
 1. **What was difficult to find?** Whether the live site sets a Cloudflare bot cookie (`__cf_bm`): checking with curl was

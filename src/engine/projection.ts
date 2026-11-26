@@ -2,7 +2,7 @@ import { BUCKET_OF, WITHDRAWAL_ORDER, emptyBuckets } from './accounts'
 import { TAX_CONFIG } from './config/taxYear'
 import { medianReturn } from './returns'
 import { requiredMinimumDistribution, rmdStartAge } from './rmd'
-import { householdAt, planEndAge, socialSecurityByPerson, spouseOffset } from './survivor'
+import { benefitStartAges, householdAt, planEndAge, socialSecurityByPerson, spouseOffset } from './survivor'
 import { annuityTaxableShare, payoutRate } from './annuity'
 import { healthcarePerPerson } from './healthcare'
 import { longTermCareAt } from './longTermCare'
@@ -274,11 +274,9 @@ export function simulatePath(
   const rule = plan.spendingRule
   let spendingFactor = 1
   let initialRate: number | null = null
-  const guardrailStart = Math.max(
-    plan.retirementAge,
-    plan.socialSecurityAtFRA > 0 ? plan.socialSecurityClaimAge : 0,
-    plan.filingStatus === 'married' && plan.spouseSocialSecurityAtFRA > 0 ? plan.spouseClaimAge - spouseOffset(plan) : 0,
-  )
+  // Guardrails start once retired and every benefit the household gets has started, spousal top-ups included
+  const benefitStarts = Object.values(benefitStartAges(plan)).filter(Number.isFinite)
+  const guardrailStart = Math.max(plan.retirementAge, ...benefitStarts)
   const convFrom = conv.fromAge || plan.retirementAge
   const convTo = conv.toAge || rmdStartAge(startYear - plan.currentAge) - 1
   // 529 balances for big expenses (nominal), used first for their own expense

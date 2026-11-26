@@ -28,6 +28,7 @@ export { evaluatePlan } from './evaluate'
 export type { PlanEvaluation } from './evaluate'
 export { stateIncomeTax, describeStateRule, stateRule, NO_INCOME_TAX_STATES, STATE_RULES_YEAR, STATE_TAX_RULES } from './stateTax'
 export {
+  benefitStartAges,
   householdAt,
   householdSocialSecurityMonthly,
   planEndAge,
