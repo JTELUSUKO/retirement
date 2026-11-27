@@ -182,6 +182,42 @@ describe('when each benefit starts', () => {
     expect(benefitStartAges({ ...pair, filingStatus: 'single', socialSecurityAtFRA: 0 }).you).toBe(Infinity)
   })
 
+  it('stops at a death and starts the survivor by the engine\'s rules', () => {
+    // Your spouse is 5 years younger and dies at 58 (your 63), before claiming at 62 (your 67)
+    const widowed: Plan = { ...pair, survivor: { ...pair.survivor, enabled: true, whoDies: 'spouse', firstDeathAge: 58 } }
+    expect(benefitStartAges(widowed)).toEqual({ you: 64, spouse: Infinity })
+    // With no benefit of your own, a survivor benefit starts at the later of 60, the death and your claim
+    expect(benefitStartAges({ ...widowed, socialSecurityAtFRA: 0 }).you).toBe(64)
+    expect(benefitStartAges({ ...widowed, socialSecurityAtFRA: 0, spouseSocialSecurityAtFRA: 0 }).you).toBe(Infinity)
+    // You die at 66, after your spouse (61) has claimed: their benefit started before the death
+    const youDie: Plan = { ...pair, survivor: { ...pair.survivor, enabled: true, whoDies: 'you', firstDeathAge: 66 } }
+    expect(benefitStartAges(youDie)).toEqual({ you: 64, spouse: 67 })
+    expect(benefitStartAges({ ...youDie, survivor: { ...youDie.survivor, firstDeathAge: 63 } })).toEqual({ you: Infinity, spouse: 67 })
+  })
+
+  it('names the first year the engine pays each person, for every kind of couple', () => {
+    const firstPaid = (p: Plan, who: 'you' | 'spouse') => {
+      for (let age = p.currentAge; age <= planEndAge(p); age++) if (socialSecurityByPerson(p, age)[who] > 0) return age
+      return Infinity
+    }
+    let checked = 0
+    for (const spouseCurrentAge of [45, 50, 55])
+      for (const [yours, theirs] of [[2000, 1000], [0, 1500], [1500, 0], [2000, 900], [0, 0]])
+        for (const [youClaim, spouseClaim] of [[62, 62], [64, 70], [70, 62]])
+          for (const whoDies of ['you', 'spouse'] as const)
+            for (const firstDeathAge of [0, 52, 58, 61, 64, 68, 75]) {
+              const p: Plan = {
+                ...couple, currentAge: 50, spouseCurrentAge, lifeExpectancy: 95,
+                socialSecurityAtFRA: yours, spouseSocialSecurityAtFRA: theirs, socialSecurityClaimAge: youClaim, spouseClaimAge: spouseClaim,
+                survivor: { ...couple.survivor, enabled: firstDeathAge > 0, whoDies, firstDeathAge },
+              }
+              if (validatePlan(p).some((i) => i.field !== 'retirementAge')) continue
+              expect({ you: firstPaid(p, 'you'), spouse: firstPaid(p, 'spouse') }, JSON.stringify({ spouseCurrentAge, yours, theirs, youClaim, spouseClaim, whoDies, firstDeathAge })).toEqual(benefitStartAges(p))
+              checked++
+            }
+    expect(checked).toBeGreaterThan(300)
+  })
+
   it('matches when the engine first pays each person', () => {
     const cases: Plan[] = [pair, { ...pair, spouseSocialSecurityAtFRA: 0 }, { ...pair, socialSecurityAtFRA: 0 }]
     for (const p of cases) {

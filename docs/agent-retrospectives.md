@@ -2,6 +2,17 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-11-27: The rest of the 9ae3009 review: ssa.gov note, heatmap pay note, survivor timing
+
+1. **What was difficult to find?** Whether the engine's survivor rules match SSA's. They mostly do: survivor benefits
+   are held back by the earnings limit before 67 (SSA uses the retirement age for that test), and a spousal benefit
+   becomes the larger of the survivor's own and the survivor benefit. One modeling choice differs: SSA lets a survivor
+   benefit start at 60 whatever the survivor's claiming age, but the engine starts it no earlier than that claiming age.
+2. **What documentation was missing?** Nothing listed the SSA rule that a worker's pay above the limit also reduces
+   the spouse's top-up. It's now in `docs/technical-debt.md`.
+3. **What would help next time?** For a helper that has to match the engine, compare it with a year-by-year scan of
+   `socialSecurityByPerson` over many plans, as `survivor.test.ts` now does. Hand-picked cases missed the death rules.
+
 ## 2026-11-26: One benefit-start helper for the heatmap and guardrails, after a review of 9ae3009 (uncommitted)
 
 1. **What was difficult to find?** How the guardrail timing bug shows up. Guardrails never raise spending above the

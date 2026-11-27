@@ -98,20 +98,35 @@ function withSpousal(p: Person, other: Person, yourAge: number): number {
 }
 
 /**
- * Your age when each person's first benefit is paid while both are alive, as withSpousal pays it: their own from their
- * claiming age, or with none of their own, a spousal top-up once both have claimed. Infinity for someone who gets none.
- * Survivor benefits after a death aren't covered.
+ * Your age when each person's first benefit is paid, as socialSecurityByPerson pays it. While both are alive
+ * (withSpousal): their own from their claiming age, or with none of their own, a spousal top-up once both have
+ * claimed. After a death, the one who died is paid nothing, and the survivor gets their own benefit from their
+ * claiming age or a survivor benefit from the later of 60, the death and their claiming age. Infinity for someone
+ * who is never paid.
  */
 export function benefitStartAges(plan: Plan): ClaimAges {
   const { you, spouse } = people(plan)
+  if (!isCouple(plan)) return { you: you.pia > 0 ? you.claimAge : Infinity, spouse: Infinity }
   const offset = spouseOffset(plan)
   // Claiming ages on your timeline
-  const youFiles = you.claimAge
-  const spouseFiles = spouse.claimAge - offset
-  const start = (p: Person, files: number, other: Person, otherFiles: number) =>
-    p.pia > 0 ? files : 0.5 * other.pia - p.pia > 0 ? Math.max(files, otherFiles) : Infinity
-  if (!isCouple(plan)) return { you: you.pia > 0 ? youFiles : Infinity, spouse: Infinity }
-  return { you: start(you, youFiles, spouse, spouseFiles), spouse: start(spouse, spouseFiles, you, youFiles) }
+  const files: ClaimAges = { you: you.claimAge, spouse: spouse.claimAge - offset }
+  const whileBoth = (p: Person, pFiles: number, other: Person, otherFiles: number) =>
+    p.pia > 0 ? pFiles : 0.5 * other.pia - p.pia > 0 ? Math.max(pFiles, otherFiles) : Infinity
+  const starts: ClaimAges = { you: whileBoth(you, files.you, spouse, files.spouse), spouse: whileBoth(spouse, files.spouse, you, files.you) }
+  const death = survivorFromAge(plan)
+  if (death === Infinity) return starts
+
+  const [died, lives] = plan.survivor.whoDies === 'you' ? (['you', 'spouse'] as const) : (['spouse', 'you'] as const)
+  const deceased = died === 'you' ? you : spouse
+  const survivor = lives === 'you' ? you : spouse
+  // The survivor's age minus yours, to put their earliest survivor age on your timeline
+  const survivorOffset = lives === 'you' ? 0 : offset
+  const ownAfter = survivor.pia > 0 ? Math.max(files[lives], death) : Infinity
+  const survivorBenefitAfter = deceased.pia > 0 ? Math.max(SURVIVOR_EARLIEST_AGE - survivorOffset, death, files[lives]) : Infinity
+  const after: ClaimAges = { ...starts }
+  after[died] = starts[died] < death ? starts[died] : Infinity
+  after[lives] = starts[lives] < death ? starts[lives] : Math.min(ownAfter, survivorBenefitAfter)
+  return after
 }
 
 /** Monthly benefit the deceased's record supports for a survivor (before the survivor's own age reduction). */

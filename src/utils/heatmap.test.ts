@@ -114,6 +114,19 @@ describe('heatmap grid', () => {
     expect(at57({ ...older, annualPay: 0, spouseAnnualPay: 30_000 })).toBe(at57({ ...older, spouseAnnualPay: 30_000 }))
   })
 
+  it('follows the survivor setting: no warning for a benefit the engine never pays', () => {
+    // Your spouse is 2 years younger and would claim at 62 (your 64), while you work to 66 and claim at 67
+    const couple: Plan = { ...plan, filingStatus: 'married', spouseCurrentAge: 53, spouseSocialSecurityAtFRA: 1500, spouseClaimAge: 62, annualPay: 0, spouseAnnualPay: 0 }
+    expect(claimsWhileWorking(couple, 66, 67)).toBe(true)
+    // They die at 58 (your 60), before claiming: nothing starts while you work, and your survivor benefit waits for your claim
+    const widowed: Plan = { ...couple, survivor: { ...couple.survivor, enabled: true, whoDies: 'spouse', firstDeathAge: 58 } }
+    expect(claimsWhileWorking(widowed, 66, 67)).toBe(false)
+    expect(earningsLimitApplies(widowed, 66, 67)).toBe(false)
+    expect(projectPlan(cellOf(widowed, 66, 67).plan!).years.filter((y) => y.age < 66).every((y) => y.income === 0)).toBe(true)
+    // Claiming at 62 instead, your own benefit and then the survivor benefit start while you work
+    expect(earningsLimitApplies(widowed, 66, 62)).toBe(true)
+  })
+
   it('notices nothing when retiring now, with no working years left', () => {
     const now = { ...plan, currentAge: 66, retirementAge: 66, socialSecurityClaimAge: 62 }
     expect(claimsWhileWorking(now, 66, 62)).toBe(false)
