@@ -77,13 +77,44 @@ export function claimsWhileWorking(plan: Plan, retirementAge: number, claimAge: 
   return plan.currentAge < retirementAge && Math.min(starts.you, starts.spouse) < retirementAge
 }
 
-/** Whether one of those benefits would start before full retirement age, so the earnings limit could withhold it */
-export function earningsLimitApplies(plan: Plan, retirementAge: number, claimAge: number): boolean {
+type Person = 'you' | 'spouse'
+
+/**
+ * Whose benefit the earnings limit could hold back at these ages: one that starts while you're still working and
+ * before that person's full retirement age. The engine holds back each person's benefit by their own pay.
+ */
+function heldBackAt(plan: Plan, retirementAge: number, claimAge: number): Person[] {
+  // Retiring now leaves no working years
+  if (plan.currentAge >= retirementAge) return []
   const { fullRetirementAge } = TAX_CONFIG.socialSecurity
   const starts = startsAt(plan, claimAge)
-  const yours = starts.you < Math.min(retirementAge, fullRetirementAge)
-  const spouses = starts.spouse < retirementAge && starts.spouse + spouseOffset(plan) < fullRetirementAge
-  return plan.currentAge < retirementAge && (yours || spouses)
+  return [
+    ...(starts.you < Math.min(retirementAge, fullRetirementAge) ? (['you'] as const) : []),
+    ...(starts.spouse < retirementAge && starts.spouse + spouseOffset(plan) < fullRetirementAge ? (['spouse'] as const) : []),
+  ]
+}
+
+/** Whether one of those benefits would start before full retirement age, so the earnings limit could withhold it */
+export const earningsLimitApplies = (plan: Plan, retirementAge: number, claimAge: number) => heldBackAt(plan, retirementAge, claimAge).length > 0
+
+/**
+ * What the heatmap note says about pay: whether the tested cells use the pay in the plan, or assume a benefit is held
+ * back in full because that person's pay is missing. Null when no cell has a benefit the earnings limit could hold back.
+ */
+export function heatPayNote(grid: HeatGrid, plan: Plan): string | null {
+  const held = new Set(grid.cells.flatMap((c) => (c.plan ? heldBackAt(plan, c.retirementAge, c.claimAge) : [])))
+  if (held.size === 0) return null
+  const youMissing = held.has('you') && plan.annualPay <= 0
+  const spouseMissing = held.has('spouse') && plan.spouseAnnualPay <= 0
+  const add = 'add it under Spending & Social Security.'
+  if (youMissing && spouseMissing) return `Without your and your spouse’s pay in your plan, these squares assume those benefits are held back in full; ${add}`
+  if (spouseMissing) return `Without your spouse’s pay in your plan, these squares assume their benefits are held back in full; ${add}`
+  if (youMissing) {
+    return plan.filingStatus === 'married'
+      ? `Without your pay in your plan, these squares assume your benefits are held back in full; ${add}`
+      : `Without pay in your plan, these squares assume those benefits are held back in full; ${add}`
+  }
+  return 'These squares use the pay in your plan.'
 }
 
 /** Whether any tested cell has someone stopping work before full retirement age (see stopsEarningEarly) */

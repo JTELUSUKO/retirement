@@ -16,6 +16,13 @@ Known problems not yet fixed, one entry per item. Delete an entry when it's fixe
 - **Impact:** Understates plans where low pay or a non-working spouse would keep the benefit, until pay is entered.
 - **Recommended fix:** A "not working" choice for the spouse, or separate retirement ages per spouse.
 
+## A spousal top-up isn't held back for the worker's pay
+
+- **Issue:** The engine holds back each person's benefit using only that person's own pay. Under SSA rules, the worker's pay above the earnings limit also reduces the spousal top-up paid on their record, and the spouse's own pay reduces only the spouse's benefit. So your pay never reduces your spouse's top-up, and a spouse with no record who doesn't work loses the whole top-up until 67 unless they enter pay (see the entry above).
+- **Location:** `src/engine/projection.ts` (the earnings-limit block, `socialSecurityPeople`); the top-up is figured in `withSpousal` in `src/engine/survivor.ts`. The heatmap's pay note (`heatPayNote` in `src/utils/heatmap.ts`) follows the engine's current rule.
+- **Impact:** A couple where one spouse gets a top-up while the other still works above the limit looks better than it is. A couple where the spouse with the top-up doesn't work looks worse, until they enter 1.
+- **Recommended fix:** Split each benefit into its own part and its top-up. Hold back the own part by the person's own pay, and the top-up by the worker's pay too (SSA takes the worker's excess earnings from the whole family's benefits on that record). Then change `heatPayNote` and the "enter 1" test in `src/utils/heatmap.test.ts` to match.
+
 ## A Roth with no contributions, or an amount of exactly 0, can't be entered
 
 - **Issue:** Number fields show 0 as empty, so "Contributions so far" (and a brokerage cost basis) stores an emptied

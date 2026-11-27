@@ -1,6 +1,6 @@
 import { TAX_CONFIG, type Plan } from '../engine'
 import { formatUSD } from '../utils/format'
-import { HEAT_NOISE_POINTS, showsClaimingWhileWorking, showsRetiringEarly, type HeatGrid } from '../utils/heatmap'
+import { HEAT_NOISE_POINTS, heatPayNote, showsClaimingWhileWorking, showsRetiringEarly, type HeatGrid } from '../utils/heatmap'
 import { ssaEstimateAssumes, stopsEarningEarly } from '../utils/socialSecurityNotes'
 
 const { fullRetirementAge, earningsLimit, earningsWithholdingRate } = TAX_CONFIG.socialSecurity
@@ -8,8 +8,7 @@ const { fullRetirementAge, earningsLimit, earningsWithholdingRate } = TAX_CONFIG
 /** What the chart's numbers assume and how far to trust them */
 export function HeatmapNotes({ plan, grid }: { plan: Plan; grid: HeatGrid }) {
   const married = plan.filingStatus === 'married'
-  // As the engine judges it (payKnown in projection.ts): a couple's pay counts only with both spouses' entered
-  const hasPay = plan.annualPay > 0 && (!married || plan.spouseAnnualPay > 0)
+  const payNote = heatPayNote(grid, plan)
   // The plan's own ages decide whose estimate the note is about; the grid decides whether it's needed
   const earlyInPlan = stopsEarningEarly(plan, plan.retirementAge)
   return (
@@ -19,9 +18,7 @@ export function HeatmapNotes({ plan, grid }: { plan: Plan; grid: HeatGrid }) {
           <strong className="font-semibold">Claiming while still working:</strong> before {fullRetirementAge}, pay above{' '}
           {formatUSD(earningsLimit)} a year holds back $1 of benefits for every {`$${1 / earningsWithholdingRate}`}, and the months held back raise the benefit
           from {fullRetirementAge}.{' '}
-          {hasPay
-            ? 'These squares use the pay in your plan.'
-            : 'Without pay in your plan, these squares assume those benefits are held back in full; add it under Spending & Social Security.'}{' '}
+          {payNote && `${payNote} `}
           Benefits received while working are taxed on top of pay.
         </p>
       )}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { projectPlan, runMonteCarlo, TAX_CONFIG } from '../engine'
 import { basePlan } from '../engine/testFixtures'
 import type { Plan } from '../engine'
-import { claimsWhileWorking, earningsLimitApplies, HEAT_BANDS, heatBand, heatCellPatch, heatCheer, heatDelta, heatKey, heatmapGrid, heatUndoPatch, nearestStrong, showsClaimingWhileWorking, showsRetiringEarly } from './heatmap'
+import { claimsWhileWorking, earningsLimitApplies, HEAT_BANDS, heatBand, heatCellPatch, heatCheer, heatDelta, heatKey, heatmapGrid, heatPayNote, heatUndoPatch, nearestStrong, showsClaimingWhileWorking, showsRetiringEarly } from './heatmap'
 import { verdictFor } from './levers'
 
 const plan: Plan = { ...basePlan, currentAge: 55, retirementAge: 65, lifeExpectancy: 95, socialSecurityClaimAge: 67, socialSecurityAtFRA: 2500 }
@@ -82,6 +82,36 @@ describe('heatmap grid', () => {
     expect(claimsWhileWorking(none, 65, 62)).toBe(false)
     expect(earningsLimitApplies(none, 65, 62)).toBe(false)
     expect(claimsWhileWorking({ ...plan, socialSecurityAtFRA: 0 }, 65, 62)).toBe(false)
+  })
+
+  it('says whose missing pay makes the squares hold a benefit back in full, by each person\'s own pay', () => {
+    const note = (p: Plan) => heatPayNote(heatmapGrid(p), p)
+    // Single: claiming at 62 while working to 67 is held back
+    expect(note({ ...plan, annualPay: 0 })).toMatch(/^Without pay in your plan/)
+    expect(note({ ...plan, annualPay: 80_000 })).toBe('These squares use the pay in your plan.')
+    // Married, your pay entered, your spouse's not: their benefit starts at 70, after any square's retirement, so
+    // only yours can be held back and it uses your pay (the engine's tax rule, which needs both, would say otherwise)
+    const couple: Plan = { ...plan, filingStatus: 'married', spouseCurrentAge: 55, spouseSocialSecurityAtFRA: 1500, spouseClaimAge: 70, annualPay: 80_000, spouseAnnualPay: 0 }
+    expect(note(couple)).toBe('These squares use the pay in your plan.')
+    // A spouse 5 years older claiming at 62 (your 57) is held back too
+    const older: Plan = { ...couple, spouseCurrentAge: 60, spouseClaimAge: 62 }
+    expect(note(older)).toMatch(/^Without your spouse’s pay in your plan, these squares assume their benefits/)
+    expect(note({ ...older, annualPay: 0, spouseAnnualPay: 50_000 })).toMatch(/^Without your pay in your plan, these squares assume your benefits/)
+    expect(note({ ...older, annualPay: 0 })).toMatch(/^Without your and your spouse’s pay/)
+    expect(note({ ...older, spouseAnnualPay: 50_000 })).toBe('These squares use the pay in your plan.')
+    // Nothing can be held back once every square claims at or after retiring
+    const retired = { ...plan, currentAge: 67, retirementAge: 67, socialSecurityClaimAge: 67 }
+    expect(note(retired)).toBeNull()
+  })
+
+  it('the pay note matches what the engine holds back while working', () => {
+    // Married, your spouse 5 years older with no pay entered: their benefit at 62 (your 57) is held back in full
+    const older: Plan = { ...plan, filingStatus: 'married', currentAge: 56, spouseCurrentAge: 61, spouseSocialSecurityAtFRA: 1500, spouseClaimAge: 62, annualPay: 80_000, spouseAnnualPay: 0 }
+    const at57 = (p: Plan) => projectPlan(p).years.find((y) => y.age === 57)!.income
+    expect(at57(older)).toBe(0)
+    // With their own pay entered, part of it is paid, whatever your pay
+    expect(at57({ ...older, spouseAnnualPay: 30_000 })).toBeGreaterThan(0)
+    expect(at57({ ...older, annualPay: 0, spouseAnnualPay: 30_000 })).toBe(at57({ ...older, spouseAnnualPay: 30_000 }))
   })
 
   it('notices nothing when retiring now, with no working years left', () => {
