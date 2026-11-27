@@ -14,6 +14,10 @@ What slowed each working session down and what would help next time, newest firs
 3. **What would help next time?** `npm run e2e -- e2e/a11y.spec.ts` reruns one spec through the proper build. Firefox
    sometimes crashes at launch (`browserType.launch: Target page, context or browser has been closed`); rerun
    the spec before looking at the code.
+4. **Checking it on the live site (Nov 27):** the heatmap is hidden when you have no benefit of your own
+   (`HeatmapPanel.tsx`), so the "you" half of this fix shows up only as the plan form's pay field (`PlanForm.tsx`).
+   To load a test plan, put `{"state":{"plan":…},"version":PLAN_VERSION}` in localStorage under `retirement-plan` and
+   open the site in a visible Chrome window. The Playwright MCP server, once registered, loads only in a new session.
 
 ## 2026-11-19: Privacy policy page and a Terms of Use / Privacy Policy link row in every footer
 
