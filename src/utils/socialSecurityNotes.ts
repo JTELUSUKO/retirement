@@ -9,7 +9,8 @@ export type EarlyStopper = 'you' | 'spouse' | 'both'
  * `retirementAge`. Couples retire together, so a younger spouse can stop early when you don't. Null when nobody does.
  */
 export function stopsEarningEarly(plan: Plan, retirementAge: number): EarlyStopper | null {
-  const you = retirementAge < fullRetirementAge
+  // Only someone with an estimate of their own: a spousal top-up doesn't depend on the earning years of the one receiving it
+  const you = plan.socialSecurityAtFRA > 0 && retirementAge < fullRetirementAge
   const spouse = plan.filingStatus === 'married' && plan.spouseSocialSecurityAtFRA > 0 && retirementAge + spouseOffset(plan) < fullRetirementAge
   return you && spouse ? 'both' : you ? 'you' : spouse ? 'spouse' : null
 }
