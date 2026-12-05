@@ -29,7 +29,7 @@ describe('IRMAA (CMS 2027)', () => {
   it('uses income from two years earlier, so the first two retired years have no surcharge', () => {
     // Single, retired at 66, big 401(k) and high spending → MAGI well above $112k
     const plan: Plan = { ...basePlan, currentAge: 66, retirementAge: 66, lifeExpectancy: 72, annualSpending: 200_000, accounts: [account('401k', 5_000_000)] }
-    const years = projectPlan(plan, 2026).years
+    const years = projectPlan(plan, TAX_CONFIG.year).years
     expect(years[0].irmaa).toBe(0)
     expect(years[1].irmaa).toBe(0)
     expect(years[2].magi).toBeGreaterThan(112_000)
@@ -62,12 +62,12 @@ describe('Roth conversions (fill the bracket)', () => {
   })
 
   it('moves the money into a Roth account (created if needed)', () => {
-    const years = projectPlan(converter(), 2026).years
+    const years = projectPlan(converter(), TAX_CONFIG.year).years
     expect(years[1].startByBucketReal.roth).toBeCloseTo(years[0].rothConversion, -1)
   })
 
   it('only converts inside the chosen ages', () => {
-    const years = projectPlan(converter(), 2026).years
+    const years = projectPlan(converter(), TAX_CONFIG.year).years
     expect(years.find((y) => y.age === 64)!.rothConversion).toBeGreaterThan(0)
     expect(years.find((y) => y.age === 65)!.rothConversion).toBe(0)
   })
@@ -81,14 +81,14 @@ describe('Roth conversions (fill the bracket)', () => {
 
   it('can stay under the first IRMAA threshold from age 63', () => {
     // Filling the 24% bracket would push MAGI far above $112k
-    const years = projectPlan(converter({ fillToRate: 0.24, stayUnderIrmaa: true, fromAge: 62, toAge: 66 }), 2026).years
+    const years = projectPlan(converter({ fillToRate: 0.24, stayUnderIrmaa: true, fromAge: 62, toAge: 66 }), TAX_CONFIG.year).years
     expect(years.find((y) => y.age === 62)!.magi).toBeGreaterThan(112_000) // 62: doesn't affect Medicare yet
     expect(years.find((y) => y.age === 63)!.magi).toBeLessThanOrEqual(112_000)
     expect(years.find((y) => y.age === 65)!.irmaa).toBe(0)
   })
 
   it('shrinks later RMDs', () => {
-    const at75 = (p: Plan) => projectPlan(p, 2026).years.find((y) => y.age === 75)!.rmd
+    const at75 = (p: Plan) => projectPlan(p, TAX_CONFIG.year).years.find((y) => y.age === 75)!.rmd
     const without = converter({}, { rothConversion: { enabled: false, fillToRate: 0.12, fromAge: 0, toAge: 0, stayUnderIrmaa: false } })
     expect(at75(converter({ toAge: 72 }))).toBeLessThan(at75(without))
   })

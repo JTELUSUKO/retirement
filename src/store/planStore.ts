@@ -12,7 +12,7 @@ export const examplePlan: Plan = {
   retirementAge: 65,
   lifeExpectancy: 95,
   accounts: [
-    { id: '1', name: '401(k)', type: '401k', balance: 450_000, annualContribution: 24_500, employerMatch: 6_000, costBasis: null },
+    { id: '1', name: '401(k)', type: '401k', balance: 450_000, annualContribution: TAX_CONFIG.contributionLimits.k401, employerMatch: 6_000, costBasis: null },
     { id: '2', name: 'Roth IRA', type: 'roth', balance: 80_000, annualContribution: 7_500, employerMatch: 0, costBasis: null },
     { id: '3', name: 'Brokerage', type: 'taxable', balance: 60_000, annualContribution: 6_000, employerMatch: 0, costBasis: 45_000 },
     { id: '4', name: 'Emergency fund', type: 'cash', balance: 30_000, annualContribution: 0, employerMatch: 0, costBasis: null },

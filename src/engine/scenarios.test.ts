@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { runMonteCarlo } from './monteCarlo'
 import { projectPlan } from './projection'
 import { applyScenario, CRASH_RETURN, stressAdjust, survivorDeathAgeOf, type Scenario } from './scenarios'
@@ -60,7 +61,7 @@ describe('survivor override', () => {
 
 describe('stress tests', () => {
   it('crash: the first retirement year returns −30%', () => {
-    const years = projectPlan(plan, 2026, stressAdjust(plan, 'crash')).years
+    const years = projectPlan(plan, TAX_CONFIG.year, stressAdjust(plan, 'crash')).years
     const atRetirement = years.find((y) => y.age === 60)!
     const before = years.find((y) => y.age === 59)!
     // (start − withdrawal) × (1 − 30%)
@@ -69,7 +70,7 @@ describe('stress tests', () => {
   })
 
   it('high inflation: +3 points for 10 years from retirement, then back to normal', () => {
-    const years = projectPlan(plan, 2026, stressAdjust(plan, 'high-inflation')).years
+    const years = projectPlan(plan, TAX_CONFIG.year, stressAdjust(plan, 'high-inflation')).years
     const ratio = (age: number) => years.find((y) => y.age === age + 1)!.priceLevel / years.find((y) => y.age === age)!.priceLevel
     expect(ratio(59)).toBeCloseTo(1.02)
     expect(ratio(60)).toBeCloseTo(1.05)

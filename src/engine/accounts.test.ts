@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { projectPlan } from './projection'
 import { basePlan } from './testFixtures'
 import type { Account, Plan } from './types'
@@ -49,7 +50,7 @@ describe('per-account withdrawals', () => {
         currentAge: 70, retirementAge: 70, lifeExpectancy: 95, annualSpending: 30_000,
         assumptions: { ...basePlan.assumptions, returnPostRetirement: 0.05, inflation: 0.02 },
       }),
-      2026,
+      TAX_CONFIG.year,
     )
     for (const y of result.years) {
       const sum = Object.values(y.startByBucketReal).reduce((a, b) => a + b, 0)
@@ -64,21 +65,21 @@ describe('RMDs in the projection', () => {
     plan(accounts, { currentAge: 73, retirementAge: 73, lifeExpectancy: 75, annualSpending: spending })
 
   it('uses the RMD for spending before touching other accounts', () => {
-    const y = projectPlan(rmdPlan(10_000, [account('cash', 'cash', 50_000), account('ira', 'traditional-ira', 265_000)]), 2026).years[0]
+    const y = projectPlan(rmdPlan(10_000, [account('cash', 'cash', 50_000), account('ira', 'traditional-ira', 265_000)]), TAX_CONFIG.year).years[0]
     expect(y.rmd).toBeCloseTo(10_000)
     expect(y.withdrawalsByBucket).toMatchObject({ pretax: 10_000, cash: 0 })
     expect(y.rmdReinvested).toBe(0)
   })
 
   it('reinvests the unspent RMD in a taxable account', () => {
-    const y = projectPlan(rmdPlan(4_000, [account('ira', 'traditional-ira', 265_000), account('brk', 'taxable', 0)]), 2026).years[0]
+    const y = projectPlan(rmdPlan(4_000, [account('ira', 'traditional-ira', 265_000), account('brk', 'taxable', 0)]), TAX_CONFIG.year).years[0]
     expect(y.rmdReinvested).toBeCloseTo(6_000)
     expect(y.withdrawal).toBeCloseTo(4_000)
     expect(y.balance).toBeCloseTo(265_000 - 4_000)
   })
 
   it('creates a taxable account for reinvested RMDs when there is none', () => {
-    const result = projectPlan(rmdPlan(0, [account('ira', 'traditional-ira', 265_000)]), 2026)
+    const result = projectPlan(rmdPlan(0, [account('ira', 'traditional-ira', 265_000)]), TAX_CONFIG.year)
     expect(result.years[1].startByBucketReal.taxable).toBeCloseTo(10_000)
     expect(result.years[1].startBalance).toBeCloseTo(265_000)
   })
@@ -86,7 +87,7 @@ describe('RMDs in the projection', () => {
   it('takes RMDs even while still working', () => {
     const y = projectPlan(
       plan([account('ira', 'traditional-ira', 265_000)], { currentAge: 73, retirementAge: 75, lifeExpectancy: 80 }),
-      2026,
+      TAX_CONFIG.year,
     ).years[0]
     expect(y.rmd).toBeCloseTo(10_000)
     expect(y.rmdReinvested).toBeCloseTo(10_000)

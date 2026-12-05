@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { projectPlan, simulatePath } from './projection'
 import { basePlan } from './testFixtures'
 import type { Plan } from './types'
@@ -12,9 +13,9 @@ describe('projectPlan', () => {
       accounts: [{ ...basePlan.accounts[0], annualContribution: 8_000, employerMatch: 2_000 }],
       assumptions: { ...basePlan.assumptions, returnPreRetirement: 0.1 },
     }
-    const result = projectPlan(plan, 2026)
+    const result = projectPlan(plan, TAX_CONFIG.year)
     expect(result.years[0].balance).toBeCloseTo(120_000)
-    expect(result.years[0].year).toBe(2026)
+    expect(result.years[0].year).toBe(TAX_CONFIG.year)
   })
 
   it('reports the age the money runs out', () => {

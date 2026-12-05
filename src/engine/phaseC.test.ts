@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { projectPlan } from './projection'
 import { mixReturns } from './returns'
 import { basePlan } from './testFixtures'
@@ -22,7 +23,7 @@ describe('investment mix and fees', () => {
       ],
       assumptions: { ...basePlan.assumptions, returnPreRetirement: 0.06, inflation: 0, annualFee },
     })
-    const y = (fee: number) => projectPlan(plan(fee), 2026).years[0]
+    const y = (fee: number) => projectPlan(plan(fee), TAX_CONFIG.year).years[0]
     // Roth: 100,000 × 1.06 × (1 − 1%) = 104,940; cash unchanged
     expect(y(0.01).balance).toBeCloseTo(104_940 + 100_000)
     expect(y(0).balance).toBeCloseTo(106_000 + 100_000)
@@ -90,7 +91,7 @@ describe('long-term care', () => {
   })
 
   it('adds the cost for the chosen years only', () => {
-    const years = projectPlan(ltcPlan(), 2026).years
+    const years = projectPlan(ltcPlan(), TAX_CONFIG.year).years
     expect(years.filter((y) => y.longTermCare > 0).map((y) => y.age)).toEqual([85, 86, 87])
     expect(years.find((y) => y.age === 86)!.healthcare).toBe(100_000)
   })
@@ -127,7 +128,7 @@ describe('spending guardrails', () => {
     spendingRule: { type: 'guardrails', band: 0.2, adjustment: 0.1, floor: 0.75, ...rule },
   })
   const path = (p: Plan, returns: number[]) =>
-    simulatePath(p, (t) => ({ return: returns[t] ?? 0, inflation: 0 }), 2026).years
+    simulatePath(p, (t) => ({ return: returns[t] ?? 0, inflation: 0 }), TAX_CONFIG.year).years
 
   it('cuts spending 10% after a crash pushes the withdrawal rate up >20%', () => {
     const years = path(plan(), [-0.3])

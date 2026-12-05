@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { contributionWarnings, k401Limit } from './contributions'
 import { runMonteCarlo } from './monteCarlo'
 import { projectPlan, QUALIFIED_DIVIDEND_YIELD } from './projection'
@@ -24,7 +25,7 @@ describe('typical (median) returns for the deterministic projection', () => {
       accounts: [account('roth', 800_000, { annualContribution: 20_000 })],
       assumptions: { returnPreRetirement: 0.07, returnPostRetirement: 0.05, volatilityPreRetirement: 0.15, volatilityPostRetirement: 0.1, inflation: 0.025, annualFee: 0 },
     }
-    const det = projectPlan(plan, 2026).years.at(-1)!.startBalanceReal
+    const det = projectPlan(plan, TAX_CONFIG.year).years.at(-1)!.startBalanceReal
     const median = runMonteCarlo(plan, { randomInflation: false }).years.at(-1)!.p50
     expect(Math.abs(det - median) / median).toBeLessThan(0.15)
   })
@@ -37,22 +38,22 @@ describe('10% early-withdrawal penalty', () => {
   })
 
   it('applies to IRA/401(k) withdrawals before 59½', () => {
-    const y = projectPlan(early(50, 50, [account('401k', 1_000_000)]), 2026).years[0]
+    const y = projectPlan(early(50, 50, [account('401k', 1_000_000)]), TAX_CONFIG.year).years[0]
     expect(y.earlyWithdrawalPenalty).toBeCloseTo(0.1 * y.withdrawal, 0)
     expect(y.federalTax).toBeGreaterThan(y.earlyWithdrawalPenalty)
   })
 
   it('does not apply from the year you turn 59', () => {
-    expect(projectPlan(early(59, 59, [account('401k', 1_000_000)]), 2026).years[0].earlyWithdrawalPenalty).toBe(0)
+    expect(projectPlan(early(59, 59, [account('401k', 1_000_000)]), TAX_CONFIG.year).years[0].earlyWithdrawalPenalty).toBe(0)
   })
 
   it('Rule of 55: no penalty on a 401(k) when you retire at 55+, but IRAs still owe it', () => {
-    expect(projectPlan(early(56, 56, [account('401k', 1_000_000)]), 2026).years[0].earlyWithdrawalPenalty).toBe(0)
-    expect(projectPlan(early(56, 56, [account('traditional-ira', 1_000_000)]), 2026).years[0].earlyWithdrawalPenalty).toBeGreaterThan(0)
+    expect(projectPlan(early(56, 56, [account('401k', 1_000_000)]), TAX_CONFIG.year).years[0].earlyWithdrawalPenalty).toBe(0)
+    expect(projectPlan(early(56, 56, [account('traditional-ira', 1_000_000)]), TAX_CONFIG.year).years[0].earlyWithdrawalPenalty).toBeGreaterThan(0)
   })
 
   it('uses penalty-free 401(k) money before penalized IRA money', () => {
-    const y = projectPlan(early(56, 56, [account('traditional-ira', 500_000), account('401k', 500_000)]), 2026).years[0]
+    const y = projectPlan(early(56, 56, [account('traditional-ira', 500_000), account('401k', 500_000)]), TAX_CONFIG.year).years[0]
     expect(y.earlyWithdrawalPenalty).toBe(0)
   })
 })
@@ -86,15 +87,15 @@ describe('brokerage accounts in the projection', () => {
   })
 
   it('taxes the gains part of each sale, so low basis means more tax', () => {
-    const lowBasis = projectPlan(brokerage(500_000), 2026).years[0]
-    const fullBasis = projectPlan(brokerage(null), 2026).years[0]
+    const lowBasis = projectPlan(brokerage(500_000), TAX_CONFIG.year).years[0]
+    const fullBasis = projectPlan(brokerage(null), TAX_CONFIG.year).years[0]
     expect(lowBasis.capitalGains).toBeGreaterThan(fullBasis.capitalGains)
     expect(lowBasis.federalTax).toBeGreaterThan(0)
     expect(lowBasis.federalTax).toBeGreaterThan(fullBasis.federalTax)
   })
 
   it('counts qualified dividends even with no gains in the sale', () => {
-    const y = projectPlan(brokerage(null), 2026).years[0]
+    const y = projectPlan(brokerage(null), TAX_CONFIG.year).years[0]
     expect(y.capitalGains).toBeCloseTo(3_000_000 * QUALIFIED_DIVIDEND_YIELD, 0)
   })
 })

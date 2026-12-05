@@ -14,8 +14,11 @@ What slowed each working session down and what would help next time, newest firs
    them. The RMD tests failed only because their ages followed the tax year; they now read `TAX_CONFIG.year`.
 3. **What would help next time?** Many engine tests still start projections in a typed-in 2026 and pass only because
    the fixture has 0% inflation (the engine deflates brackets by `(1+inflation)^(startYear − TAX_CONFIG.year)`). The
-   three whose numbers come from the tax tables now start in `TAX_CONFIG.year`; moving the rest would stop that drift.
-   State rules and The Knot's wedding cost stay on 2026 until January–February.
+   three whose numbers come from the tax tables now start in `TAX_CONFIG.year`, and a follow-up moved the other
+   engine tests too, so none hard-code a tax year now. The example plan's 401(k) contribution now reads
+   `TAX_CONFIG.contributionLimits.k401` instead of a typed-in limit. State rules and The Knot's wedding cost stay on
+   2026 until January–February; issue #1 has a comment listing both. One full e2e run lost the heatmap test in Dark
+   mode to a 30-second timeout under load; it passed in all seven projects on a rerun of that test alone.
 
 ## 2026-11-27: The rest of the 9ae3009 review: ssa.gov note, heatmap pay note, survivor timing
 

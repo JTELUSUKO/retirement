@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { incomeAtAge } from './income'
 import { projectPlan } from './projection'
 import { basePlan } from './testFixtures'
@@ -41,7 +42,7 @@ describe('income streams in the projection', () => {
   const withStreams = (incomeStreams: IncomeStream[], extra: Partial<Plan> = {}): Plan => ({ ...basePlan, incomeStreams, ...extra })
 
   it('reduces withdrawals by the income received', () => {
-    const y = projectPlan(withStreams([stream({ startAge: 60, annualAmount: 4_000 })]), 2026).years[0]
+    const y = projectPlan(withStreams([stream({ startAge: 60, annualAmount: 4_000 })]), TAX_CONFIG.year).years[0]
     expect(y.otherIncome).toBe(4_000)
     expect(y.withdrawal).toBe(6_000)
   })
@@ -51,21 +52,21 @@ describe('income streams in the projection', () => {
       accounts: [{ ...basePlan.accounts[0], type: 'roth', balance: 1_000_000 }],
       assumptions: { ...basePlan.assumptions, inflation: 0.03 },
     })
-    const y10 = projectPlan(plan, 2026).years[10]
+    const y10 = projectPlan(plan, TAX_CONFIG.year).years[10]
     expect(y10.otherIncome).toBe(10_000)
     expect(y10.withdrawal).toBeCloseTo(10_000 * 1.03 ** 10 - 10_000)
   })
 
   it('taxes only the taxable share', () => {
     const big = { annualSpending: 0, accounts: [{ ...basePlan.accounts[0], type: 'roth' as const }] }
-    const full = projectPlan(withStreams([stream({ startAge: 60, annualAmount: 60_000 })], big), 2026).years[0]
-    const none = projectPlan(withStreams([stream({ startAge: 60, annualAmount: 60_000, taxableShare: 0 })], big), 2026).years[0]
+    const full = projectPlan(withStreams([stream({ startAge: 60, annualAmount: 60_000 })], big), TAX_CONFIG.year).years[0]
+    const none = projectPlan(withStreams([stream({ startAge: 60, annualAmount: 60_000, taxableShare: 0 })], big), TAX_CONFIG.year).years[0]
     expect(full.tax).toBeGreaterThan(0)
     expect(none.tax).toBe(0)
   })
 
   it('ignores income before retirement', () => {
-    const y = projectPlan(withStreams([stream({ startAge: 60 })], { retirementAge: 62 }), 2026).years[0]
+    const y = projectPlan(withStreams([stream({ startAge: 60 })], { retirementAge: 62 }), TAX_CONFIG.year).years[0]
     expect(y.otherIncome).toBe(0)
   })
 })

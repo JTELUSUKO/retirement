@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { STATE_TAX_RULES } from './config/stateRules'
 import { projectPlan } from './projection'
 import { describeStateRule, stateIncomeTax, type StateTaxInput } from './stateTax'
@@ -76,8 +77,8 @@ describe('state tax in the projection', () => {
   })
 
   it('withdraws more to pay state tax, and reports federal and state separately', () => {
-    const tx = projectPlan(plan('TX'), 2026).years[0]
-    const ca = projectPlan(plan('CA'), 2026).years[0]
+    const tx = projectPlan(plan('TX'), TAX_CONFIG.year).years[0]
+    const ca = projectPlan(plan('CA'), TAX_CONFIG.year).years[0]
     expect(tx.stateTax).toBe(0)
     expect(ca.stateTax).toBeGreaterThan(0)
     expect(ca.tax).toBeCloseTo(ca.federalTax + ca.stateTax)
@@ -85,6 +86,6 @@ describe('state tax in the projection', () => {
   })
 
   it('charges no state tax on IRA withdrawals in Pennsylvania after ~59', () => {
-    expect(projectPlan(plan('PA'), 2026).years[0].stateTax).toBe(0)
+    expect(projectPlan(plan('PA'), TAX_CONFIG.year).years[0].stateTax).toBe(0)
   })
 })

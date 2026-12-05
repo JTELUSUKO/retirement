@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { runMonteCarlo } from './monteCarlo'
 import { projectPlan } from './projection'
 import { basePlan } from './testFixtures'
@@ -28,8 +29,8 @@ describe('runMonteCarlo', () => {
       ...volatilePlan,
       assumptions: { ...volatilePlan.assumptions, volatilityPreRetirement: 0, volatilityPostRetirement: 0 },
     }
-    const mc = runMonteCarlo(plan, { runs: 20, startYear: 2026, randomInflation: false })
-    const det = projectPlan(plan, 2026)
+    const mc = runMonteCarlo(plan, { runs: 20, startYear: TAX_CONFIG.year, randomInflation: false })
+    const det = projectPlan(plan, TAX_CONFIG.year)
     mc.years.forEach((y, t) => expect(y.p50).toBeCloseTo(det.years[t].startBalanceReal, 4))
     expect(mc.successRate).toBe(det.depletionAge === null ? 1 : 0)
   })

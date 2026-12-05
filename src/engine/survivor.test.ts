@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { runMonteCarlo } from './monteCarlo'
 import { projectPlan } from './projection'
 import {
@@ -34,7 +35,7 @@ const couple: Plan = {
   healthcare: { preMedicareAnnual: 10_000, medicareAnnual: 6_000, excessInflation: 0 },
   survivor: { enabled: true, whoDies: 'you', firstDeathAge: 70, spendingShare: 0.75 },
 }
-const at = (plan: Plan, age: number) => projectPlan(plan, 2026).years.find((y) => y.age === age)!
+const at = (plan: Plan, age: number) => projectPlan(plan, TAX_CONFIG.year).years.find((y) => y.age === age)!
 
 describe('survivor modeling (same ages)', () => {
   it('before the death: both benefits, full spending, healthcare for two', () => {
@@ -93,7 +94,7 @@ describe('different ages and claiming ages', () => {
 
   it('plans until the younger spouse reaches the plan-to age', () => {
     expect(planEndAge(apart)).toBe(83)
-    const last = projectPlan(apart, 2026).years.at(-1)!
+    const last = projectPlan(apart, TAX_CONFIG.year).years.at(-1)!
     expect(last.age).toBe(83)
     expect(last.spouseAge).toBe(80)
   })

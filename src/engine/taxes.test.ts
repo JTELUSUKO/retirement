@@ -73,7 +73,7 @@ describe('taxes in the projection', () => {
   })
 
   it('charges no tax on Roth withdrawals', () => {
-    const y = projectPlan(retiree([{ ...basePlan.accounts[0], type: 'roth', balance: 1_000_000 }]), 2026).years[0]
+    const y = projectPlan(retiree([{ ...basePlan.accounts[0], type: 'roth', balance: 1_000_000 }]), TAX_CONFIG.year).years[0]
     expect(y.tax).toBe(0)
     expect(y.withdrawal).toBe(60_000)
   })
@@ -86,7 +86,7 @@ describe('taxes in the projection', () => {
       lifeExpectancy: 68,
       accounts: [{ ...basePlan.accounts[0], type: 'hsa', balance: 0, annualContribution: 1_000 }],
     }
-    const contributions = projectPlan(plan, 2026).years.slice(0, 4).map((y) => y.contributions)
+    const contributions = projectPlan(plan, TAX_CONFIG.year).years.slice(0, 4).map((y) => y.contributions)
     expect(contributions).toEqual([1_000, 1_000, 0, 0])
   })
 })
