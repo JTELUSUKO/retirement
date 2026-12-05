@@ -15,26 +15,26 @@ const base: RothInputs = {
 }
 
 describe('Roth conversion calculator', () => {
-  it('taxes the conversion at the 2026 brackets', () => {
-    // Single, $40k other income: taxable $23,900 → $43,900 (12% bracket, top $50,400) → 12% of $20,000
+  it('taxes the conversion at the 2027 brackets', () => {
+    // Single, $40k other income: taxable $23,400 → $43,400 (12% bracket, top $52,025) → 12% of $20,000
     const r = rothConversion(base)
     expect(r.extraFederal).toBeCloseTo(2_400, 0)
     expect(r.extraState).toBe(0)
     expect(r.effectiveRate).toBeCloseTo(0.12, 3)
     expect(r.topBracket).toBe(0.12)
-    expect(r.roomInBracket).toBe(6_500)
+    expect(r.roomInBracket).toBe(8_625)
   })
 
   it('finds the conversion that fills each bracket', () => {
     const r = rothConversion(base)
-    // 12% bracket tops out at $50,400 taxable = $66,500 income; other income is $40,000
-    expect(r.fillTo.find((f) => f.rate === 0.12)!.amount).toBe(26_500)
-    expect(r.fillTo.find((f) => f.rate === 0.22)!.amount).toBe(105_700 + 16_100 - 40_000)
+    // 12% bracket tops out at $52,025 taxable = $68,625 income; other income is $40,000
+    expect(r.fillTo.find((f) => f.rate === 0.12)!.amount).toBe(28_625)
+    expect(r.fillTo.find((f) => f.rate === 0.22)!.amount).toBe(109_125 + 16_600 - 40_000)
     expect(rothConversion({ ...base, otherIncome: 200_000 }).fillTo[0].amount).toBe(0)
   })
 
   it('converting exactly to the top of a bracket stays in that bracket with no room left', () => {
-    const r = rothConversion({ ...base, conversion: 26_500 })
+    const r = rothConversion({ ...base, conversion: 28_625 })
     expect(r.topBracket).toBe(0.12)
     expect(r.roomInBracket).toBe(0)
     // Same with Social Security in the mix, using the calculator's own "fill" amount
@@ -47,8 +47,8 @@ describe('Roth conversion calculator', () => {
   })
 
   it('crosses brackets: part at 12%, part at 22%', () => {
-    const r = rothConversion({ ...base, conversion: 36_500 })
-    expect(r.extraFederal).toBeCloseTo(26_500 * 0.12 + 10_000 * 0.22, 0)
+    const r = rothConversion({ ...base, conversion: 38_625 })
+    expect(r.extraFederal).toBeCloseTo(28_625 * 0.12 + 10_000 * 0.22, 0)
     expect(r.topBracket).toBe(0.22)
   })
 
@@ -97,20 +97,20 @@ describe('Roth conversion calculator', () => {
   })
 
   it('labels a conversion covered by deductions as 0%, with the deduction room left', () => {
-    // Single, no other income: the $16,100 standard deduction covers a $10,000 conversion
+    // Single, no other income: the $16,600 standard deduction covers a $10,000 conversion
     const r = rothConversion({ ...base, otherIncome: 0, conversion: 10_000 })
     expect(r.extraFederal).toBe(0)
     expect(r.topBracket).toBe(0)
-    expect(r.roomInBracket).toBeGreaterThanOrEqual(6_099)
-    expect(r.roomInBracket).toBeLessThanOrEqual(6_101)
+    expect(r.roomInBracket).toBeGreaterThanOrEqual(6_599)
+    expect(r.roomInBracket).toBeLessThanOrEqual(6_601)
   })
 
   it('reports a Medicare surcharge you already pay, even when the conversion stays in the same tier', () => {
-    // Single, $150,000 MAGI: already in the second tier ($137,000–$171,000)
+    // Single, $150,000 MAGI: already in the second tier ($141,000–$177,000)
     const r = rothConversion({ ...base, age: 63, otherIncome: 150_000, conversion: 5_000 })
     expect(r.irmaa.extraYearly).toBe(0)
     expect(r.irmaa.afterYearly).toBeGreaterThan(0)
-    expect(r.irmaa.roomInTier).toBe(171_000 - 155_000)
+    expect(r.irmaa.roomInTier).toBe(177_000 - 155_000)
   })
 
   it('flags extra costs on top of the bracket even when the average rate is below the top bracket', () => {

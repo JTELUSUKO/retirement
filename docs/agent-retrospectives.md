@@ -2,6 +2,21 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-12-05: Yearly tax update to 2027 (issue #1)
+
+1. **What was difficult to find?** Nothing in the sources: every federal figure was out by December 5 (Rev. Proc.
+   2026-35, Rev. Proc. 2026-24, IR-2026-136, the CMS 2027 fact sheet, SSA's earnings test page). The Rev. Proc. sits
+   past page 12 of a 32-page PDF for the standard deduction, so read the whole PDF. ssa.gov, bls.gov and theknot.com
+   answer 403 to curl and the plain fetch tool, so the link check can't confirm them from the shell; open those in a
+   browser.
+2. **What documentation was missing?** `YEARLY_UPDATE.md` didn't say that 23 unit tests hold hand-worked examples in
+   the year's figures and fail every year. Each one was reworked by hand from the 2027 tables, which is the point of
+   them. The RMD tests failed only because their ages followed the tax year; they now read `TAX_CONFIG.year`.
+3. **What would help next time?** Many engine tests still start projections in a typed-in 2026 and pass only because
+   the fixture has 0% inflation (the engine deflates brackets by `(1+inflation)^(startYear − TAX_CONFIG.year)`). The
+   three whose numbers come from the tax tables now start in `TAX_CONFIG.year`; moving the rest would stop that drift.
+   State rules and The Knot's wedding cost stay on 2026 until January–February.
+
 ## 2026-11-27: The rest of the 9ae3009 review: ssa.gov note, heatmap pay note, survivor timing
 
 1. **What was difficult to find?** Whether the engine's survivor rules match SSA's. They mostly do: survivor benefits

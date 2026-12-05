@@ -57,21 +57,21 @@ describe('10% early-withdrawal penalty', () => {
   })
 })
 
-describe('capital gains and NIIT (2026)', () => {
+describe('capital gains and NIIT (2027)', () => {
   const tax = (ordinaryIncome: number, capitalGains: number) =>
-    federalIncomeTax({ ordinaryIncome, capitalGains, socialSecurity: 0, age: 66, year: 2026, status: 'single', priceLevel: 1 })
+    federalIncomeTax({ ordinaryIncome, capitalGains, socialSecurity: 0, age: 66, year: 2027, status: 'single', priceLevel: 1 })
 
   it('taxes gains at 0% within the zero-rate bracket', () => {
-    // 60,000 − 24,150 deductions = 35,850 taxable gains, all under 49,450
+    // 60,000 − 24,700 deductions = 35,300 taxable gains, all under 51,050
     expect(tax(0, 60_000).tax).toBe(0)
   })
 
   it('stacks gains on top of ordinary income', () => {
-    // Income 100,000 trims the senior deduction by 6% × 25,000 = 1,500 → deductions 22,650.
-    // Ordinary 40,000 → 17,350 taxable (tax 1,834); gains fill 0% to 49,450 (32,100), 27,900 at 15% = 4,185
+    // Income 100,000 trims the senior deduction by 6% × 25,000 = 1,500 → deductions 23,200.
+    // Ordinary 40,000 → 16,800 taxable (tax 1,760); gains fill 0% to 51,050 (34,250), 25,750 at 15% = 3,862.50
     const r = tax(40_000, 60_000)
-    expect(r.capitalGainsTax).toBeCloseTo(4_185)
-    expect(r.tax).toBeCloseTo(1_834 + 4_185)
+    expect(r.capitalGainsTax).toBeCloseTo(3_862.5)
+    expect(r.tax).toBeCloseTo(1_760 + 3_862.5)
   })
 
   it('adds the 3.8% net investment income tax above $200k (single)', () => {
@@ -99,13 +99,13 @@ describe('brokerage accounts in the projection', () => {
   })
 })
 
-describe('contribution limit warnings (2026)', () => {
+describe('contribution limit warnings (2027)', () => {
   const plan = (age: number, accounts: Account[], extra: Partial<Plan> = {}): Plan => ({ ...basePlan, currentAge: age, retirementAge: 67, accounts, ...extra })
 
   it('uses the age-based 401(k) catch-up', () => {
-    expect(k401Limit(45)).toBe(24_500)
-    expect(k401Limit(55)).toBe(32_500)
-    expect(k401Limit(61)).toBe(35_750)
+    expect(k401Limit(45)).toBe(25_500)
+    expect(k401Limit(55)).toBe(34_000)
+    expect(k401Limit(61)).toBe(37_250)
     expect(contributionWarnings(plan(55, [account('401k', 0, { annualContribution: 30_000 })]))).toEqual([])
     expect(contributionWarnings(plan(55, [account('401k', 0, { annualContribution: 40_000 })]))).toHaveLength(1)
   })

@@ -1,29 +1,29 @@
 // US limits and rules for one tax year. This is the file to update each year (see YEARLY_UPDATE.md): the planner,
 // the calculators and the year, dates, tax tables and source links on the calculator pages all read from it.
-// Verified 2026-10-17 against:
-//   IR-2025-111 (401k/IRA limits), Rev. Proc. 2025-19 (HSA), Rev. Proc. 2025-32 (brackets, standard and
+// Verified 2026-12-05 against:
+//   IR-2026-136 (401k/IRA limits), Rev. Proc. 2026-24 (HSA), Rev. Proc. 2026-35 (brackets, standard and
 //   65+ deductions), Schedule 1-A Part V (senior deduction), Pub. 590-B Table III (RMD divisors),
 //   IRS Social Security taxation thresholds, SSA early/late claiming rules.
 
 import { STATE_RULES_YEAR } from './stateRules.ts'
 
 export const TAX_CONFIG = {
-  year: 2026,
+  year: 2027,
   /** When these figures were last checked against the sources (ISO date; shown on the pages as "last reviewed"). */
-  reviewed: '2026-11-01',
+  reviewed: '2026-12-05',
   /**
    * Official sources for this year's figures, linked from the planner footer and the calculator pages.
-   * Several URLs name the year (e.g. Rev. Proc. 2025-32, the CMS 2026 fact sheet): replace them each year.
+   * Several URLs name the year (e.g. Rev. Proc. 2026-35, the CMS 2027 fact sheet): replace them each year.
    */
   sources: {
-    revProc: { url: 'https://www.irs.gov/pub/irs-drop/rp-25-32.pdf', name: 'IRS Revenue Procedure 2025-32 (PDF)', short: 'IRS Rev. Proc. 2025-32' },
+    revProc: { url: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf', name: 'IRS Revenue Procedure 2026-35 (PDF)', short: 'IRS Rev. Proc. 2026-35' },
     seniorDeduction: {
       url: 'https://www.irs.gov/newsroom/one-big-beautiful-bill-act-tax-deductions-for-working-americans-and-seniors',
       name: 'IRS: Tax deductions for working Americans and seniors',
     },
     planLimits: {
-      url: 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500',
-      name: 'IRS: 2026 retirement plan limits',
+      url: 'https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500',
+      name: 'IRS: 2027 retirement plan limits',
     },
     rmdFaq: { url: 'https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs', name: 'IRS: Required minimum distributions FAQs' },
     rmdTopics: {
@@ -40,8 +40,8 @@ export const TAX_CONFIG = {
     },
     estimatedTaxes: { url: 'https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes', name: 'IRS: Estimated taxes' },
     medicarePremiums: {
-      url: 'https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles',
-      name: 'CMS: 2026 Medicare Parts A & B premiums and deductibles',
+      url: 'https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles',
+      name: 'CMS: 2027 Medicare Parts A & B premiums and deductibles',
     },
     ssaMedicare: { url: 'https://www.ssa.gov/benefits/medicare/medicare-premiums.html', name: 'Social Security Administration: Medicare premiums' },
     ssaEarly: { url: 'https://www.ssa.gov/benefits/retirement/planner/agereduction.html', name: 'SSA: Retirement age and benefit reduction' },
@@ -67,25 +67,25 @@ export const TAX_CONFIG = {
     },
   },
   contributionLimits: {
-    k401: 24_500,
-    k401CatchUp50: 8_000,
+    k401: 25_500,
+    k401CatchUp50: 8_500,
     /** "Super catch-up" for ages 60–63 (replaces the regular catch-up). */
-    k401CatchUp60to63: 11_250,
+    k401CatchUp60to63: 11_750,
     ira: 7_500,
     iraCatchUp50: 1_100,
-    hsaSelf: 4_400,
-    hsaFamily: 8_750,
+    hsaSelf: 4_500,
+    hsaFamily: 9_000,
     hsaCatchUp55: 1_000,
   },
   /**
    * Presets for big expenses (planner): average yearly college costs, College Board "Trends in College Pricing"
-   * (published tuition and fees plus on-campus housing and food, 2025–26), and The Knot's average wedding cost.
+   * (published tuition and fees plus on-campus housing and food, 2026–27), and The Knot's average wedding cost.
    */
   bigExpenses: {
     college: {
-      publicInState: 25_850,
-      publicOutOfState: 45_780,
-      privateNonprofit: 60_920,
+      publicInState: 26_720,
+      publicOutOfState: 47_160,
+      privateNonprofit: 62_920,
       /** Default yearly growth above inflation */
       excessInflation: 0.01,
       years: 4,
@@ -123,7 +123,7 @@ export const TAX_CONFIG = {
      * Earnings test for benefits paid while working before full retirement age: yearly pay above the limit withholds
      * $1 of benefits for every $2 (the higher limit in the year you reach full retirement age isn't modeled).
      */
-    earningsLimit: 24_480,
+    earningsLimit: 25_560,
     earningsWithholdingRate: 0.5,
   },
   rmd: {
@@ -147,37 +147,37 @@ export const TAX_CONFIG = {
     eligibilityAge: 65,
   },
   /**
-   * Medicare income-related monthly adjustment amounts (IRMAA), CMS 2026 fact sheet: per person per month, by
+   * Medicare income-related monthly adjustment amounts (IRMAA), CMS 2027 fact sheet: per person per month, by
    * MAGI from two years earlier. [single upper bound, joint upper bound, Part B extra, Part D extra].
    * The last tier has no upper bound.
    */
   irmaa: [
-    [109_000, 218_000, 0, 0],
-    [137_000, 274_000, 81.2, 14.5],
-    [171_000, 342_000, 202.9, 37.5],
-    [205_000, 410_000, 324.6, 60.4],
-    [500_000, 750_000, 446.3, 83.3],
-    [Infinity, Infinity, 487.0, 91.0],
+    [112_000, 224_000, 0, 0],
+    [141_000, 282_000, 83.7, 15.4],
+    [177_000, 354_000, 209.4, 39.7],
+    [212_000, 424_000, 335.0, 64.0],
+    [500_000, 750_000, 460.6, 88.3],
+    [Infinity, Infinity, 502.4, 96.4],
   ] as [number, number, number, number][],
   federalTax: {
     /** Ordinary income brackets: [upper bound of bracket, rate]. Indexed to inflation each year. */
     brackets: {
-      single: [[12_400, 0.1], [50_400, 0.12], [105_700, 0.22], [201_775, 0.24], [256_225, 0.32], [640_600, 0.35], [Infinity, 0.37]],
-      married: [[24_800, 0.1], [100_800, 0.12], [211_400, 0.22], [403_550, 0.24], [512_450, 0.32], [768_700, 0.35], [Infinity, 0.37]],
+      single: [[12_800, 0.1], [52_025, 0.12], [109_125, 0.22], [208_325, 0.24], [264_550, 0.32], [661_375, 0.35], [Infinity, 0.37]],
+      married: [[25_600, 0.1], [104_050, 0.12], [218_250, 0.22], [416_650, 0.24], [529_100, 0.32], [793_650, 0.35], [Infinity, 0.37]],
     } as Record<'single' | 'married', [number, number][]>,
-    standardDeduction: { single: 16_100, married: 32_200 },
+    standardDeduction: { single: 16_600, married: 33_200 },
     /** Extra standard deduction per person aged 65+. Indexed. */
-    additionalDeduction65: { single: 2_050, married: 1_650 },
+    additionalDeduction65: { single: 2_100, married: 1_700 },
     /**
      * Temporary senior deduction (OBBBA): $6,000 per person 65+, tax years 2025–2028; each person's
      * $6,000 is reduced by 6% of MAGI above the threshold (Schedule 1-A Part V). Not indexed.
      */
     seniorDeduction: { amount: 6_000, firstYear: 2025, lastYear: 2028, phaseOutStart: { single: 75_000, married: 150_000 }, phaseOutRate: 0.06 },
     /**
-     * Long-term capital gains and qualified dividends (Rev. Proc. 2025-32 §3.03): 0% up to the first amount of
+     * Long-term capital gains and qualified dividends (Rev. Proc. 2026-35 §3.03): 0% up to the first amount of
      * taxable income, 15% up to the second, 20% above. Indexed.
      */
-    capitalGains: { zeroRateTop: { single: 49_450, married: 98_900 }, fifteenRateTop: { single: 545_500, married: 613_700 } },
+    capitalGains: { zeroRateTop: { single: 51_050, married: 102_100 }, fifteenRateTop: { single: 563_200, married: 633_600 } },
     /** Net investment income tax: 3.8% above these modified AGIs (not indexed by law). */
     niit: { rate: 0.038, threshold: { single: 200_000, married: 250_000 } },
     /** 10% additional tax on retirement-plan withdrawals before 59½ (Rule of 55 for 401(k)s left at 55+). */
@@ -187,7 +187,7 @@ export const TAX_CONFIG = {
   },
 } as const
 
-/** The review date as shown on the pages: "November 1, 2026" */
+/** The review date as shown on the pages: "December 5, 2026" */
 export const REVIEWED_DATE = new Date(`${TAX_CONFIG.reviewed}T00:00:00Z`).toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',

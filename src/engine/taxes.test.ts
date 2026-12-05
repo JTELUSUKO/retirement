@@ -1,40 +1,41 @@
 import { describe, expect, it } from 'vitest'
+import { TAX_CONFIG } from './config/taxYear'
 import { projectPlan } from './projection'
 import { federalIncomeTax, taxableSocialSecurity } from './taxes'
 import { basePlan } from './testFixtures'
 import type { Plan } from './types'
 
 const tax = (ordinaryIncome: number, extra: Partial<Parameters<typeof federalIncomeTax>[0]> = {}) =>
-  federalIncomeTax({ ordinaryIncome, socialSecurity: 0, age: 60, year: 2026, status: 'single', priceLevel: 1, ...extra })
+  federalIncomeTax({ ordinaryIncome, socialSecurity: 0, age: 60, year: 2027, status: 'single', priceLevel: 1, ...extra })
 
-describe('federalIncomeTax (2026)', () => {
+describe('federalIncomeTax (2027)', () => {
   it('applies the standard deduction and brackets (single)', () => {
-    // 50,000 − 16,100 = 33,900 taxable → 10% of 12,400 + 12% of 21,500
-    expect(tax(50_000).taxableIncome).toBe(33_900)
-    expect(tax(50_000).tax).toBeCloseTo(3_820)
+    // 50,000 − 16,600 = 33,400 taxable → 10% of 12,800 + 12% of 20,600
+    expect(tax(50_000).taxableIncome).toBe(33_400)
+    expect(tax(50_000).tax).toBeCloseTo(3_752)
   })
 
   it('uses married-filing-jointly brackets', () => {
-    // 100,000 − 32,200 = 67,800 → 10% of 24,800 + 12% of 43,000
-    expect(tax(100_000, { status: 'married' }).tax).toBeCloseTo(7_640)
+    // 100,000 − 33,200 = 66,800 → 10% of 25,600 + 12% of 41,200
+    expect(tax(100_000, { status: 'married' }).tax).toBeCloseTo(7_504)
   })
 
   it('adds the 65+ and temporary senior deductions through 2028', () => {
-    // 40,000 − (16,100 + 2,050 + 6,000) = 15,850
-    expect(tax(40_000, { age: 66 }).tax).toBeCloseTo(1_654)
-    // 2029: senior deduction expired → 40,000 − 18,150 = 21,850
-    expect(tax(40_000, { age: 66, year: 2029 }).tax).toBeCloseTo(2_374)
+    // 40,000 − (16,600 + 2,100 + 6,000) = 15,300 → 10% of 12,800 + 12% of 2,500
+    expect(tax(40_000, { age: 66 }).tax).toBeCloseTo(1_580)
+    // 2029: senior deduction expired → 40,000 − 18,700 = 21,300 → 1,280 + 12% of 8,500
+    expect(tax(40_000, { age: 66, year: 2029 }).tax).toBeCloseTo(2_300)
   })
 
   it('phases out the senior deduction at higher incomes', () => {
     // 175,000 income: reduction 6% × 100,000 = 6,000 → senior deduction gone
-    expect(tax(175_000, { age: 66 }).taxableIncome).toBeCloseTo(175_000 - 16_100 - 2_050)
+    expect(tax(175_000, { age: 66 }).taxableIncome).toBeCloseTo(175_000 - 16_600 - 2_100)
   })
 
   it('reduces each spouse’s senior deduction separately (Schedule 1-A Part V)', () => {
     // $200,000: excess $50,000 × 6% = $3,000 off each $6,000 → $3,000 × 2 = $6,000
     const r = tax(200_000, { age: 66, status: 'married' })
-    expect(r.taxableIncome).toBeCloseTo(200_000 - 32_200 - 1_650 * 2 - 6_000)
+    expect(r.taxableIncome).toBeCloseTo(200_000 - 33_200 - 1_700 * 2 - 6_000)
   })
 
   it('indexes brackets and deductions with inflation', () => {
@@ -65,10 +66,10 @@ describe('taxes in the projection', () => {
   const retiree = (accounts: Plan['accounts']): Plan => ({ ...basePlan, accounts, annualSpending: 60_000 })
 
   it('withdraws extra from pre-tax accounts to cover the tax', () => {
-    // W = 60,000 + tax(W) → W ≈ 65,704.55 (taxable income stays in the 12% bracket)
-    const y = projectPlan(retiree([{ ...basePlan.accounts[0], balance: 1_000_000 }]), 2026).years[0]
-    expect(y.withdrawal).toBeCloseTo(65_704.55, 0)
-    expect(y.tax).toBeCloseTo(5_704.55, 0)
+    // W = 60,000 + 1,280 + 12% × (W − 16,600 − 12,800) → 0.88 W = 57,752 → W ≈ 65,627.27 (stays in the 12% bracket)
+    const y = projectPlan(retiree([{ ...basePlan.accounts[0], balance: 1_000_000 }]), TAX_CONFIG.year).years[0]
+    expect(y.withdrawal).toBeCloseTo(65_627.27, 0)
+    expect(y.tax).toBeCloseTo(5_627.27, 0)
   })
 
   it('charges no tax on Roth withdrawals', () => {
