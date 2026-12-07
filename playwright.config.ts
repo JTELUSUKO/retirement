@@ -8,6 +8,13 @@ import { defineConfig, devices } from '@playwright/test'
 //                         Bot Fight Mode blocks headless browsers)
 const live = Boolean(process.env.E2E_LIVE)
 const EDGE_APP = '/Applications/Microsoft Edge.app'
+const A11Y_IPHONES = [
+  'iPhone X',
+  'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
+  'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max',
+  'iPhone 16', 'iPhone 16 Plus', 'iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 16e',
+  'iPhone 17', 'iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air',
+] as const
 
 export default defineConfig({
   testDir: 'e2e',
@@ -42,6 +49,9 @@ export default defineConfig({
         })),
         // The installed Edge app, on machines that have it
         ...(existsSync(EDGE_APP) ? [{ name: 'Edge', use: { ...devices['Desktop Edge'], channel: 'msedge' } }] : []),
+        // Accessibility checks only (a11y.spec.ts) on every iPhone from the X on; iPhone SE and iPhone 15 above run
+        // every spec, these accessibility checks included
+        ...A11Y_IPHONES.map((name) => ({ name, testMatch: 'a11y.spec.ts', use: { ...devices[name] } })),
       ],
   webServer: live
     ? undefined

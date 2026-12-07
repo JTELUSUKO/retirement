@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { TAX_CONFIG } from '../engine'
 import { NumberField, PercentField } from '../components/NumberField'
+import { ScrollRegion } from '../components/ScrollRegion'
 import { CALL_TO_ACTION } from '../components/styles'
 import { formatUSD, formatUSDCompact } from '../utils/format'
 import { claimingAge, CLAIMING_DEFAULTS, type ClaimingInputs } from './claimingAge'
@@ -100,7 +101,7 @@ export function ClaimingAgeCalculator() {
 
         <div className={card}>
           <h2 className="font-medium">Every claiming age</h2>
-          <div className="mt-2 overflow-x-auto">
+          <ScrollRegion label="Every claiming age" className="mt-2 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-muted">
@@ -141,7 +142,7 @@ export function ClaimingAgeCalculator() {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </div>
 
         <a href="../" className={CALL_TO_ACTION}>

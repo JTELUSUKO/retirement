@@ -29,13 +29,13 @@ retirement/
 │   │   ├── taxes.ts             # Federal income tax + taxable Social Security
 │   │   ├── taxes.test.ts
 │   │   ├── returns.ts           # Median (typical) return from average return + volatility
-│   │   ├── irmaa.ts             # Medicare income surcharges (CMS 2026 tiers)
+│   │   ├── irmaa.ts             # Medicare income surcharges (CMS tiers from TAX_CONFIG)
 │   │   ├── longTermCare.ts      # Optional long-term care cost period (and stress-test defaults)
 │   │   ├── safeSpending.ts      # "How much can I safely spend?" (bisection over the Monte Carlo)
 │   │   ├── phaseC.test.ts       # Fees/mix, spousal benefits, long-term care, safe spending
 │   │   ├── phaseD.test.ts       # Roth earnings before 59½, Social Security that starts before retiring
 │   │   ├── phaseB.test.ts       # IRMAA and Roth conversion tests
-│   │   ├── contributions.ts     # 2026 IRS contribution-limit warnings (401(k), IRA, HSA; age catch-ups)
+│   │   ├── contributions.ts     # IRS contribution-limit warnings (TAX_CONFIG year) (401(k), IRA, HSA; age catch-ups)
 │   │   ├── phaseA.test.ts       # Typical returns, early-withdrawal penalty, capital gains/NIIT, limits
 │   │   ├── stateTax.ts          # State income tax (brackets, deductions, retirement exemptions, SS)
 │   │   ├── stateTax.test.ts
@@ -289,8 +289,8 @@ One row per year; the age is your age at the **start** of that year.
   and the taxable part of Social Security (IRS provisional-income test, up to 85%).
 - **Brokerage accounts:** each tracks its cost basis (user-entered; empty = same as balance). Sales realize gains
   above basis proportionally; a 1.5% qualified-dividend yield is taxed each retirement year and reinvested (raising
-  basis). Gains and dividends are taxed at 0/15/20% stacked on ordinary income (2026 thresholds $49,450 /
-  $98,900 and $545,500 / $613,700), plus the 3.8% NIIT above $200k / $250k MAGI. States tax them as ordinary income.
+  basis). Gains and dividends are taxed at 0/15/20% stacked on ordinary income (thresholds from
+  `TAX_CONFIG.capitalGains`), plus the 3.8% NIIT above $200k / $250k MAGI. States tax them as ordinary income.
 - **Early withdrawals:** pre-tax withdrawals before 59½ owe a 10% penalty (the year you turn 59 is treated as after
   59½). Rule of 55: 401(k)s are penalty-free if you retire at 55+, and are used before penalized pre-tax money.
 - **HSA:** tax-free when it pays healthcare costs. HSA money used for other spending is taxed as income,
@@ -462,7 +462,7 @@ One row per year; the age is your age at the **start** of that year.
 
 ## Roth conversions and IRMAA
 
-- **IRMAA:** each person 65+ pays the CMS 2026 Part B + Part D surcharge for the household's MAGI (AGI incl.
+- **IRMAA:** each person 65+ pays the CMS Part B + Part D surcharge (TAX_CONFIG year) for the household's MAGI (AGI incl.
   taxable Social Security and gains) from **two years earlier**, using that year's filing status. Years before
   retirement aren't counted (salary isn't modeled). Thresholds are indexed with inflation; amounts grow with
   healthcare costs. Surcharges are part of healthcare spending (the HSA can pay them).
@@ -482,7 +482,7 @@ One row per year; the age is your age at the **start** of that year.
 - **Fees:** `annualFee` comes off invested accounts every year ((1 + return) × (1 − fee)); cash isn't charged.
 - **Investment-mix presets** (100/0 … 20/80 stocks/bonds) fill return and volatility from illustrative long-run
   assumptions in `returns.ts` (stocks 8.5% / 17%, bonds 4.5% / 6%, correlation 0.1); users can override.
-- Contribution limits are checked against 2026 IRS limits (warnings only; the plan uses what you enter).
+- Contribution limits are checked against the IRS limits in TAX_CONFIG (warnings only; the plan uses what you enter).
 
 ## Background simulations
 

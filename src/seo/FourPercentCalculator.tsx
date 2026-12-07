@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { mixLabel, MIX_PRESETS } from '../engine'
 import { NumberField, PercentField } from '../components/NumberField'
+import { ScrollRegion } from '../components/ScrollRegion'
 import { CALL_TO_ACTION } from '../components/styles'
 import { formatUSD } from '../utils/format'
 import { FOUR_PERCENT_DEFAULTS, fourPercent, GRID_RATES, GRID_YEARS, savingsNeeded, successGrid, type FourPercentInputs } from './fourPercent'
@@ -136,7 +137,7 @@ export function FourPercentCalculator() {
             <p className="text-sm text-slate-600 dark:text-slate-400">
               {mixLabel(inputs.stockShare)}, {pct(inputs.inflation)} average inflation, 1,000 simulated markets.
             </p>
-            <div className="mt-3 overflow-x-auto">
+            <ScrollRegion label="Chance the money lasts, by withdrawal rate and years" className="mt-3 overflow-x-auto">
               <table className="w-full border-separate border-spacing-1 text-sm tabular-nums">
                 <caption className="sr-only">Chance the money lasts, by first-year withdrawal rate (rows) and years in retirement (columns)</caption>
                 <thead>
@@ -167,7 +168,7 @@ export function FourPercentCalculator() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollRegion>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
               <span className="flex items-center gap-1.5"><span className={`h-3 w-3 rounded-sm ${CELL.strong}`} aria-hidden />85% or more</span>
               <span className="flex items-center gap-1.5"><span className={`h-3 w-3 rounded-sm ${CELL.borderline}`} aria-hidden />70–84%</span>

@@ -77,3 +77,16 @@ Known problems not yet fixed, one entry per item. Delete an entry when it's fixe
   (`clickUntil` in `e2e/pages.spec.ts`).
 - **Impact:** In Safari, a tap made in the second or two after a plan change can need repeating.
 - **Recommended fix:** Give the results above the heatmap steady heights while they recalculate, then remove `clickUntil`.
+
+## Accessibility checks on iPhones: slow, and WebKit sometimes misreads a colour
+
+- **Issue:** The 34 accessibility checks run on 20 iPhone setups as well as Chrome (added 2026-12-06), which takes
+  `npm run e2e` from about 4 to about 13–15 minutes and loads the machine heavily (load average about 100), so
+  unit tests run at the same time can time out. In dark mode, WebKit sometimes gives axe the wrong colours for the
+  guided setup's dropdown when it's cut off by the bottom of the screen (black text measured; the screenshot shows
+  light text). It hit 2 of 680 iPhone runs in one full run, and 5 of 20 iPhones in a rerun of that
+  check alone; every one passed on its retry. `e2e/a11y.spec.ts` retries once for this.
+- **Location:** `playwright.config.ts` (`A11Y_IPHONES`); `e2e/a11y.spec.ts`.
+- **Impact:** Slower local runs; an occasional flaky result in WebKit.
+- **Recommended fix:** If the run time matters more than covering every model, keep one iPhone per screen width
+  (320, 375, 390, 393, 402, 414/420, 428, 430, 440px): the checks depend on width, not on the model name.

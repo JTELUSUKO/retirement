@@ -28,8 +28,19 @@
   }
 }
 
+/* The page colour on <html> too: axe, measuring contrast in WebKit, sometimes reads only the root and otherwise assumes white */
+html,
 body {
-  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  @apply bg-slate-50 dark:bg-slate-950;
+}
+body {
+  @apply text-slate-900 dark:text-slate-100;
+}
+/* Dropdowns set their own light/dark background, so their text colour too: WebKit's default can stay black in dark mode */
+@layer base {
+  select {
+    @apply text-slate-900 dark:text-slate-100;
+  }
 }
 
 :root {

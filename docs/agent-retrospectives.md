@@ -2,6 +2,23 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-12-06: Accessibility checks on every iPhone, a test report, and what they found (uncommitted)
+
+1. **What was difficult to find?** Which accessibility failures were real. Running the 34 axe checks on 20 iPhones
+   found one real problem (the 4% rule and claiming-age tables scroll sideways on a 320px iPhone SE but weren't
+   reachable by keyboard; they now use `ScrollRegion`). Everything else was measuring, and two guesses were wrong
+   before a failure screenshot settled each one: results checked while still drawn at 60% opacity (the test now
+   waits for "Updating…"/"Calculating…" to go), header text measured against white (fixed by giving `html` the page
+   background too), and a dark-mode dropdown measured as black text though it shows light (one retry; see
+   `docs/technical-debt.md`). Open the `test-failed-1.png` before theorising.
+2. **What documentation was missing?** Nothing said why the accessibility checks ran in Chrome only; the reason was
+   only in the spec's comment. `PROJECT_STRUCTURE.md` still named 2026 federal figures after the 2027 update; those
+   lines now point at `TAX_CONFIG`, so they won't go stale again.
+3. **What would help next time?** Twenty iPhones take `npm run e2e` from about 4 to about 13 minutes and push the load
+   average near 100, so don't run unit tests alongside it (the 1,000-run simulation test times out). One iPhone per
+   screen width would cover the same ground. The JSON reporter (`PLAYWRIGHT_JSON_OUTPUT_FILE=… npm run e2e --
+   --reporter=list,json`) gives each test's skip reason for a report without changing the config.
+
 ## 2026-12-05: Yearly tax update to 2027 (issue #1)
 
 1. **What was difficult to find?** Nothing in the sources: every federal figure was out by December 5 (Rev. Proc.

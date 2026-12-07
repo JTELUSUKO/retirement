@@ -4,7 +4,8 @@ import { TAX_CONFIG } from '../src/engine'
 
 // Accessibility checks with axe-core (the engine behind Lighthouse's accessibility audit), against WCAG 2.2 AA, for
 // every page and the states people actually see, in light and dark mode. Colour contrast is the main risk: the
-// design uses greys. Runs once (Chrome project); the layout checks in pages.spec.ts cover the other devices.
+// design uses greys. Runs in Chrome and on every iPhone project (iPhone SE, X and 14–17, all models), where narrower
+// screens can show different markup; the layout checks in pages.spec.ts cover the other devices.
 
 const STATES: [string, (page: Page) => Promise<void>][] = [
   ['guided setup (empty plan)', async (page) => {
@@ -105,14 +106,24 @@ async function fill(page: Page, label: string, value: string) {
   await page.keyboard.press('Tab')
 }
 
+// One retry: in WebKit, axe sometimes reads wrong colours for an element cut off by the screen edge (the dropdown on
+// the guided setup, in dark mode; docs/technical-debt.md). A real contrast problem fails both tries, and a pass on
+// retry shows as flaky in the report.
+test.describe.configure({ retries: 1 })
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const [name, open] of STATES) {
     test(`a11y ${scheme}: ${name}`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'Chrome', 'colour and markup checks run once, in Chrome')
+      test.skip(
+        info.project.name !== 'Chrome' && !info.project.name.startsWith('iPhone'),
+        'colour and markup checks run in Chrome and on iPhones',
+      )
       // 144 simulations, then axe over 144 buttons, while other tests share the CPU
       if (name.includes('heatmap')) test.setTimeout(120_000)
       await page.emulateMedia({ colorScheme: scheme })
       await open(page)
+      // Results are drawn at 60% opacity while simulations run; check the colours people see once they finish
+      await expect(page.getByText(/Updating…|Calculating…/)).toHaveCount(0, { timeout: 60_000 })
       await page.waitForTimeout(300)
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
       // Readable report: rule, impact, and each failing element with its measured contrast
