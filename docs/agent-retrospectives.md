@@ -2,6 +2,18 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-12-07: Commit and push the display menu (11f47e1)
+
+1. **What was difficult to find?** Where the accessibility control is: it's the "Display settings" button
+   (`src/components/DisplayMenu.tsx`) beside the theme switch in the header and on each calculator page. Its label never
+   says "accessibility", so searching for that word finds nothing.
+2. **What documentation was missing?** Nothing said the menu existed. `PROJECT_STRUCTURE.md` now lists it, and
+   `docs/technical-debt.md` was not touched.
+3. **What would help next time?** The display menu was pushed without `npm run e2e` (only lint, unit tests and the
+   build ran locally), so its new `e2e/display.spec.ts` has not run in Firefox or Edge yet. Run it before the next
+   change to the menu. `gh run list --commit` needs the full hash, and the deploy was still in progress when this entry
+   was written.
+
 ## 2026-12-06: Accessibility checks on every iPhone, a test report, and what they found (uncommitted)
 
 1. **What was difficult to find?** Which accessibility failures were real. Running the 34 axe checks on 20 iPhones
