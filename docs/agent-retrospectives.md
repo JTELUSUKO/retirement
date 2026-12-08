@@ -2,17 +2,23 @@
 
 What slowed each working session down and what would help next time, newest first.
 
-## 2026-12-07: Commit and push the display menu (11f47e1)
+## 2026-12-07: Commit and push the display menu, then fix what review and the browser checks found (11f47e1..b70773c)
 
 1. **What was difficult to find?** Where the accessibility control is: it's the "Display settings" button
    (`src/components/DisplayMenu.tsx`) beside the theme switch in the header and on each calculator page. Its label never
-   says "accessibility", so searching for that word finds nothing.
-2. **What documentation was missing?** Nothing said the menu existed. `PROJECT_STRUCTURE.md` now lists it, and
-   `docs/technical-debt.md` was not touched.
-3. **What would help next time?** The display menu was pushed without `npm run e2e` (only lint, unit tests and the
-   build ran locally), so its new `e2e/display.spec.ts` has not run in Firefox or Edge yet. Run it before the next
-   change to the menu. `gh run list --commit` needs the full hash, and the deploy was still in progress when this entry
-   was written.
+   says "accessibility", so searching for that word finds nothing. The sideways scroll at larger text on a 320px
+   iPhone SE came from grids with one implicit column (`grid gap-6 lg:grid-cols-[...]`), whose column can't shrink below
+   its widest child, and from flex rows of an input, a select and a button. A scripted browser pass over
+   `getBoundingClientRect().right` found the element in two calls; the failure screenshot didn't show it.
+2. **What documentation was missing?** Nothing said that a grid needs `grid-cols-1` and a flex-row field needs
+   `min-w-0` for the page to fit at 130% text. `PROJECT_STRUCTURE.md` does list the menu files.
+3. **What caused unnecessary work?** The first push skipped `npm run e2e`, and 11 tests failed when it ran (3 real
+   overflows on iPhone SE, 8 from a Firefox-only error: `localStorage` can't be written from an init script before the
+   page exists, so `e2e/display.spec.ts` now catches it). Run `npm run e2e` before pushing a visual change. The
+   installed Firefox ignores Playwright's print emulation, so the print test skips there.
+4. **What would help next time?** `npm run e2e -- e2e/display.spec.ts` runs one spec across every device in about a
+   minute, after the build. A code review at "medium" found nine real issues in the first commit (position after a
+   text-size change, panel height, printing, header links), so run one before pushing.
 
 ## 2026-12-06: Accessibility checks on every iPhone, a test report, and what they found (uncommitted)
 
