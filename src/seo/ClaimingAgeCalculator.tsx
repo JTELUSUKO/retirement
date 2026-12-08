@@ -39,7 +39,7 @@ export function ClaimingAgeCalculator() {
   const maxMonthly = r.options[r.options.length - 1].monthly
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
       <form className={`${card} h-fit space-y-4`} onSubmit={(e) => e.preventDefault()} aria-label="Your numbers">
         <NumberField
           label={`Your monthly benefit at ${fullRetirementAge}`}

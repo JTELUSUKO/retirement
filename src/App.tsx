@@ -54,7 +54,7 @@ export default function App() {
   const tabStyle = (value: Page) => tabClass(page === value)
 
   const tab = (value: Page, label: string, hash: string, icon?: IconName) => (
-    <a href={hash} aria-current={page === value ? 'page' : undefined} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium ${tabStyle(value)}`}>
+    <a href={hash} data-tab aria-current={page === value ? 'page' : undefined} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium ${tabStyle(value)}`}>
       {icon && <Icon name={icon} size={15} />}
       {label}
     </a>

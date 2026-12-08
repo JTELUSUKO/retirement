@@ -44,7 +44,7 @@ export function FourPercentCalculator() {
   const col = GRID_YEARS.indexOf(inputs.years)
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
       <form className={`${card} h-fit space-y-4`} onSubmit={(e) => e.preventDefault()} aria-label="Your numbers">
         <NumberField label="Savings at retirement" prefix="$" value={inputs.savings} onChange={(savings) => set({ savings })} min={0} />
         <PercentField

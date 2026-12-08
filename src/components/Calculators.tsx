@@ -65,7 +65,7 @@ export function CalculatorsMenu() {
         <div
           id="calculators-menu"
           style={position}
-          className="fixed z-30 rounded-lg border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="fixed z-30 overflow-y-auto rounded-lg border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           <ul>
             {CALCULATORS.map((c) => (

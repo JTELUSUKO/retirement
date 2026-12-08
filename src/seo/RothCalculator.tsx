@@ -35,7 +35,7 @@ export function RothCalculator() {
   ].filter((x): x is string => Boolean(x))
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
       <form className={`${card} space-y-4`} onSubmit={(e) => e.preventDefault()} aria-label="Your numbers">
         <label className="block text-sm">
           <span className="text-slate-600 dark:text-slate-400">Tax filing status</span>

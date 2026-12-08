@@ -84,7 +84,7 @@ function Section({
   const open = stored ?? defaultOpen
   const panelId = `section-${id}`
   return (
-    <fieldset className="space-y-3">
+    <fieldset className="min-w-0 space-y-3">
       <legend className="flex w-full items-center text-xs font-semibold tracking-wide text-muted uppercase">
         <button
           type="button"
@@ -224,13 +224,13 @@ export function PlanForm() {
           <div key={acc.id} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
             <div className="flex gap-2">
               <input
-                className="w-full rounded-md border border-slate-500 bg-white px-3 py-2 text-sm dark:border-slate-500 dark:bg-slate-900"
+                className="w-full min-w-0 rounded-md border border-slate-500 bg-white px-3 py-2 text-sm dark:border-slate-500 dark:bg-slate-900"
                 value={acc.name}
                 aria-label="Account name"
                 onChange={(e) => updateAccount(acc.id, { name: e.target.value })}
               />
               <select
-                className="rounded-md border border-slate-500 bg-white px-2 text-sm dark:border-slate-500 dark:bg-slate-900"
+                className="min-w-0 rounded-md border border-slate-500 bg-white px-2 text-sm dark:border-slate-500 dark:bg-slate-900"
                 value={acc.type}
                 aria-label="Account type"
                 onChange={(e) => {

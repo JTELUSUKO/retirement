@@ -216,7 +216,7 @@ export function Dashboard() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[400px_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[400px_1fr]">
       <aside>
         <PlanForm />
       </aside>

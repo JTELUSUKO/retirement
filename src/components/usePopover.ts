@@ -9,7 +9,7 @@ const MARGIN = 8
  */
 export function usePopover(maxWidth: number) {
   const [open, setOpen] = useState(false)
-  const [position, setPosition] = useState<{ left: number; top: number; width: number } | null>(null)
+  const [position, setPosition] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
@@ -19,14 +19,22 @@ export function usePopover(maxWidth: number) {
       const r = button.current!.getBoundingClientRect()
       const width = Math.min(maxWidth, window.innerWidth - 2 * MARGIN)
       const left = Math.min(Math.max(r.right - width, MARGIN), window.innerWidth - width - MARGIN)
-      setPosition({ left, top: r.bottom + 8, width })
+      const top = r.bottom + 8
+      // Capped to the screen below the button (the panel scrolls inside), so a short screen never hides its end
+      const maxHeight = Math.max(window.innerHeight - top - MARGIN, 120)
+      setPosition((p) => (p && p.left === left && p.top === top && p.width === width && p.maxHeight === maxHeight ? p : { left, top, width, maxHeight }))
     }
     place()
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, { passive: true })
+    // The header moves without a resize or scroll when the text size changes (rem units), so watch it too
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
+    observer?.observe(button.current!)
+    observer?.observe(document.documentElement)
     return () => {
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place)
+      observer?.disconnect()
     }
   }, [open, maxWidth])
 

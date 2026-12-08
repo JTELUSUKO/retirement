@@ -87,11 +87,14 @@ body {
  * Display settings (src/utils/display.ts), chosen in the Display menu and set on <html> before the first paint.
  * Bigger text scales the root size: Tailwind's text and spacing are in rem, so the page grows like browser zoom.
  */
-html[data-text="large"] {
-  font-size: 115%;
-}
-html[data-text="larger"] {
-  font-size: 130%;
+@media screen {
+  /* Not when printing: the printed summary is laid out for a fixed page */
+  html[data-text="large"] {
+    font-size: 115%;
+  }
+  html[data-text="larger"] {
+    font-size: 130%;
+  }
 }
 
 /*
@@ -100,7 +103,7 @@ html[data-text="larger"] {
  */
 html[data-contrast="more"],
 html[data-contrast="more"] .paper {
-  --color-slate-300: oklch(70.4% 0.04 256.788);
+  --color-slate-300: oklch(55.4% 0.046 257.417);
   --color-slate-400: oklch(44.6% 0.043 257.281);
   --color-slate-500: oklch(37.2% 0.044 257.287);
   --color-slate-600: oklch(27.9% 0.041 260.031);
@@ -119,8 +122,8 @@ html[data-contrast="more"] {
   }
 }
 
-/* Underline links: every link outside the header (the header's tabs already look like buttons) */
-html[data-links="underline"] a:not(header a) {
+/* Underline links: every link except the header's tabs (data-tab), which already look like buttons */
+html[data-links="underline"] a:not([data-tab]) {
   text-decoration-line: underline;
   text-underline-offset: 2px;
 }
@@ -132,6 +135,11 @@ html[data-motion="reduce"] *::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+/* The loading placeholders stop pulsing, so mark them with a dashed edge instead */
+html[data-motion="reduce"] .animate-pulse {
+  outline: 2px dashed var(--color-slate-400);
+  outline-offset: -2px;
 }
 
 /* "Look here" glow on the Free calculators button: three pulses on load, then still. None with reduced motion. */

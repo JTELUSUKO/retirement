@@ -43,6 +43,14 @@ const attributes = (page: Page) =>
       fontSize: Math.round(parseFloat(getComputedStyle(root).fontSize) * 10) / 10,
     }
   })
+// Before the page exists, Firefox refuses localStorage ("The operation is insecure"); the script runs again on the page
+const saveChoice = (v: string) => {
+  try {
+    localStorage.setItem('retirement-display', v)
+  } catch {
+    // The first blank page
+  }
+}
 const fitsScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
 
 test('each setting applies at once, survives a reload and Reset clears them', async ({ page }) => {
@@ -86,17 +94,19 @@ test('Esc closes the menu and puts focus back on its button', async ({ page, bro
 })
 
 test('underlines links that are otherwise plain, and leaves the header tabs alone', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('retirement-display', '{"underline":true}'))
+  await page.addInitScript(saveChoice, '{"underline":true}')
   await page.goto('./')
   const decoration = (link: ReturnType<Page['locator']>) => link.evaluate((a) => getComputedStyle(a).textDecorationLine)
   // The calculator cards at the foot of the planner have no underline of their own
   expect(await decoration(page.locator('footer nav[aria-label="Free calculators"] a').first())).toBe('underline')
   expect(await decoration(page.locator('header nav a').first())).toBe('none')
+  // The title link in the header is plain text, so it is underlined too
+  expect(await decoration(page.locator('header h1 a'))).toBe('underline')
 })
 
 test.describe('the larger text fits the screen', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('retirement-display', '{"text":"larger"}'))
+    await page.addInitScript(saveChoice, '{"text":"larger"}')
   })
 
   test('the planner, with the example plan', async ({ page }) => {
@@ -119,4 +129,55 @@ test.describe('the larger text fits the screen', () => {
       expect(await fitsScreen(page)).toBe(true)
     })
   }
+})
+
+test('the menu stays under its button when the text size changes', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await menuButton(page).click()
+  await menu(page).getByText('Larger', { exact: true }).click()
+  // The header grows and moves with the text, without a resize or scroll
+  await expect(async () => {
+    const button = (await menuButton(page).boundingBox())!
+    const panel = (await menu(page).boundingBox())!
+    expect(Math.abs(panel.y - (button.y + button.height + 8))).toBeLessThan(2)
+  }).toPass()
+})
+
+test('on a short screen the menu stays on screen and every option can be reached', async ({ page }) => {
+  await page.addInitScript(saveChoice, '{"text":"larger"}')
+  await page.goto('./')
+  const size = page.viewportSize()!
+  await page.setViewportSize({ width: size.width, height: 300 })
+  await menuButton(page).click()
+  await expect(menu(page)).toBeVisible()
+  const panel = (await menu(page).boundingBox())!
+  expect(panel.y + panel.height).toBeLessThanOrEqual(300)
+  // The last option is below the fold of the panel: it scrolls inside
+  await menu(page).getByText('Stop animations').click()
+  expect((await attributes(page)).motion).toBe('reduce')
+})
+
+test('printing keeps the normal text size', async ({ page, browserName }) => {
+  test.skip(browserName === 'firefox', "The installed Firefox ignores Playwright's print emulation (matchMedia('print') stays false)")
+  await page.addInitScript(saveChoice, '{"text":"larger"}')
+  await page.goto('./')
+  expect((await attributes(page)).fontSize).toBe(20.8)
+  await page.emulateMedia({ media: 'print' })
+  expect(await page.evaluate(() => ({ print: matchMedia('print').matches, screen: matchMedia('screen').matches }))).toEqual({ print: true, screen: false })
+  await expect.poll(async () => (await attributes(page)).fontSize).toBe(16)
+})
+
+test('with animations stopped, a loading placeholder gets a dashed edge instead of pulsing', async ({ page }) => {
+  await page.addInitScript(saveChoice, '{"still":true}')
+  await page.goto('./')
+  const style = await page.evaluate(() => {
+    const el = document.createElement('div')
+    el.className = 'animate-pulse'
+    document.body.append(el)
+    const s = getComputedStyle(el)
+    return { animation: s.animationName, outline: s.outlineStyle }
+  })
+  expect(style).toEqual({ animation: 'none', outline: 'dashed' })
 })

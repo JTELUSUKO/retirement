@@ -45,11 +45,14 @@ export function DisplayMenu() {
       setDisplay(saved)
       applyDisplay(saved)
     }
+    const onShow = (e: PageTransitionEvent) => e.persisted && sync()
+    // The page should match the menu even where public/theme-init.js didn't run (blocked or missing)
+    applyDisplay(savedDisplay())
     window.addEventListener('storage', sync)
-    window.addEventListener('pageshow', sync)
+    window.addEventListener('pageshow', onShow)
     return () => {
       window.removeEventListener('storage', sync)
-      window.removeEventListener('pageshow', sync)
+      window.removeEventListener('pageshow', onShow)
     }
   }, [])
 
@@ -73,7 +76,7 @@ export function DisplayMenu() {
           role="group"
           aria-label="Display settings"
           style={position}
-          className="fixed z-30 space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-left text-sm font-normal text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          className="fixed z-30 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 text-left text-sm font-normal text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <fieldset>
             <legend className="px-1.5 font-semibold">Text size</legend>

@@ -35,7 +35,7 @@ export function MoneyLastCalculator() {
   const r = useMemo(() => (valid ? moneyLast(inputs) : null), [inputs, valid])
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
       <form className={`${card} space-y-4`} onSubmit={(e) => e.preventDefault()} aria-label="Your numbers">
         <NumberField label="Savings today" prefix="$" value={inputs.savings} onChange={(savings) => set({ savings })} min={0} />
         <NumberField

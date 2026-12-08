@@ -18,7 +18,6 @@ const TONE = {
   'at-risk': 'text-red-600 dark:text-red-500',
 }
 
-
 /** Counts from the last shown value to `target` (straight to it when the user prefers less motion). */
 function useCountUp(target: number, ms = 450) {
   const [shown, setShown] = useState(target)
