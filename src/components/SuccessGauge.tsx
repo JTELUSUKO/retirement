@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BORDERLINE_PCT, STRONG_PCT, VERDICT_NOTE, VERDICT_WORD, verdictFor } from '../utils/levers'
+import { reducedMotion } from '../utils/display'
 
 // Half-circle dial for the chance the money lasts. The arc is drawn left (0%) to right (100%) around (100, 100).
 const R = 80
@@ -17,7 +18,6 @@ const TONE = {
   'at-risk': 'text-red-600 dark:text-red-500',
 }
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Counts from the last shown value to `target` (straight to it when the user prefers less motion). */
 function useCountUp(target: number, ms = 450) {

@@ -111,6 +111,22 @@ async function fill(page: Page, label: string, value: string) {
 // retry shows as flaky in the report.
 test.describe.configure({ retries: 1 })
 
+async function check(page: Page, scheme: 'light' | 'dark', name: string, open: (page: Page) => Promise<void>) {
+  // 144 simulations, then axe over 144 buttons, while other tests share the CPU
+  if (name.includes('heatmap')) test.setTimeout(120_000)
+  await page.emulateMedia({ colorScheme: scheme })
+  await open(page)
+  // Results are drawn at 60% opacity while simulations run; check the colours people see once they finish
+  await expect(page.getByText(/Updating…|Calculating…/)).toHaveCount(0, { timeout: 60_000 })
+  await page.waitForTimeout(300)
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  // Readable report: rule, impact, and each failing element with its measured contrast
+  const report = violations.flatMap((v) =>
+    v.nodes.map((n) => `${v.id} (${v.impact}): ${n.target.join(' ')} — ${n.any.map((a) => a.message).join('; ') || n.failureSummary}`),
+  )
+  expect(report, `${scheme} · ${name}`).toEqual([])
+}
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const [name, open] of STATES) {
     test(`a11y ${scheme}: ${name}`, async ({ page }, info) => {
@@ -118,19 +134,20 @@ for (const scheme of ['light', 'dark'] as const) {
         info.project.name !== 'Chrome' && !info.project.name.startsWith('iPhone'),
         'colour and markup checks run in Chrome and on iPhones',
       )
-      // 144 simulations, then axe over 144 buttons, while other tests share the CPU
-      if (name.includes('heatmap')) test.setTimeout(120_000)
-      await page.emulateMedia({ colorScheme: scheme })
-      await open(page)
-      // Results are drawn at 60% opacity while simulations run; check the colours people see once they finish
-      await expect(page.getByText(/Updating…|Calculating…/)).toHaveCount(0, { timeout: 60_000 })
-      await page.waitForTimeout(300)
-      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
-      // Readable report: rule, impact, and each failing element with its measured contrast
-      const report = violations.flatMap((v) =>
-        v.nodes.map((n) => `${v.id} (${v.impact}): ${n.target.join(' ')} — ${n.any.map((a) => a.message).join('; ') || n.failureSummary}`),
-      )
-      expect(report, `${scheme} · ${name}`).toEqual([])
+      await check(page, scheme, name, open)
+    })
+  }
+}
+
+// Every state again with the Display menu's More contrast, Larger text and Underline links on (src/utils/display.ts).
+// Chrome only: the settings change colours and sizes, not markup, so the iPhones add nothing here.
+for (const scheme of ['light', 'dark'] as const) {
+  for (const [name, open] of STATES) {
+    test(`a11y ${scheme}, more contrast and larger text: ${name}`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'Chrome', 'display settings are checked in Chrome')
+      // Before every load, so it survives the states that clear storage
+      await page.addInitScript(() => localStorage.setItem('retirement-display', '{"text":"larger","contrast":true,"underline":true}'))
+      await check(page, scheme, name, open)
     })
   }
 }

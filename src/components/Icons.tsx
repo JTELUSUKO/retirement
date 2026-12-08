@@ -135,6 +135,8 @@ const PATHS = {
     </>
   ),
   moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
+  /* A capital and a small A: text size and other display settings */
+  text: <path d="m2 19 5-14 5 14M4 14h6M15.5 19l3-8.5 3 8.5M16.5 16.5h4" />,
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

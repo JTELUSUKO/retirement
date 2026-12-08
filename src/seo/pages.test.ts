@@ -23,8 +23,9 @@ describe('calculator pages and the yearly update', () => {
     expect(html(path).split('</head>')[0]).toContain('<script src="/theme-init.js"></script>')
   })
 
-  it.each(PAGES.filter(([, path]) => path))('%s page has a place for the theme switch', (name, path) => {
-    expect(html(path)).toContain('id="theme-switch"')
+  it.each(PAGES.filter(([, path]) => path))('%s page has a place for the theme switch and Display menu', (name, path) => {
+    // 132px: the switch (96px), a 4px gap and the Display button (32px), so the header doesn't move when they load
+    expect(html(path)).toContain('<div id="theme-switch" class="h-8 w-33 print:hidden"></div>')
     expect(read(`src/seo/${name}Page.tsx`)).toContain('mountThemeSwitch()')
   })
 

@@ -5,6 +5,7 @@ import { DisclaimerBanner } from './components/Disclaimer'
 import { Logo } from './components/Logo'
 import { CalculatorsMenu } from './components/Calculators'
 import { Icon, type IconName } from './components/Icons'
+import { DisplayMenu } from './components/DisplayMenu'
 import { ThemeSwitch } from './components/ThemeSwitch'
 import { tabClass } from './components/styles'
 
@@ -72,7 +73,10 @@ export default function App() {
                 Retirement Planner
               </a>
             </h1>
-            <ThemeSwitch />
+            <div className="flex items-center gap-1">
+              <ThemeSwitch />
+              <DisplayMenu />
+            </div>
           </div>
         </div>
         <nav className="flex flex-wrap items-center gap-1">

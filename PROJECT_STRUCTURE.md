@@ -11,7 +11,7 @@ retirement/
 │       └── deploy.yml           # CI: install → lint → test → build → publish to GitHub Pages and willitlast.app
 ├── public/                      # Static files copied as-is into the build
 │   ├── favicon.svg
-│   ├── theme-init.js            # Applies a saved Light or Dark choice before the first paint (a file: the CSP blocks inline scripts)
+│   ├── theme-init.js            # Applies a saved Light or Dark choice and the display settings before the first paint (a file: the CSP blocks inline scripts)
 │   ├── _headers                 # Security headers for willitlast.app (Cloudflare)
 │   └── robots.txt               # Allows all crawlers, points to the sitemap (sitemap.xml is generated at build time)
 ├── src/
@@ -123,9 +123,11 @@ retirement/
 │   │   ├── StateField.tsx       # State picker + how the state taxes retirees + partial exemption amount
 │   │   ├── StateSelect.tsx      # Type-to-filter state list, with an optional "no state" choice
 │   │   ├── Calculators.tsx      # Header "Free calculators" menu + the footer's grid of calculator cards
+│   │   ├── DisplayMenu.tsx      # Display settings beside the theme switch: text size, more contrast, underline links, stop animations
 │   │   ├── Disclaimer.tsx       # Bold disclaimer at the top of every page; the full text on the printed summary
 │   │   ├── Icons.tsx            # Small decorative line icons
 │   │   ├── ThemeSwitch.tsx      # System / Light / Dark radio buttons, in every page's header
+│   │   ├── usePopover.ts        # Open/close and placement for a button's panel (Free calculators and Display menus)
 │   │   ├── SuccessGauge.tsx     # Half-circle dial for the chance the money lasts, colored by verdict
 │   │   ├── WatchOuts.tsx        # Tax and Medicare points worth a look (also used by the printed summary)
 │   │   ├── WhatIfPanel.tsx      # Sliders for the biggest levers with a live dial; nothing changes until Apply
@@ -139,7 +141,7 @@ retirement/
 │   │   ├── Terms.tsx            # Full disclaimer and terms of use
 │   │   └── Privacy.tsx          # Privacy policy (#privacy); linked from every footer's Terms of Use / Privacy Policy row
 │   ├── seo/                     # Standalone calculator pages that bring search traffic to the planner
-│   │   ├── mountThemeSwitch.tsx # Fills a calculator page's #theme-switch placeholder
+│   │   ├── mountThemeSwitch.tsx # Fills a calculator page's #theme-switch placeholder (theme switch + Display menu)
 │   │   ├── incomeTax.ts         # Shared: extra federal/state tax, bracket room and IRMAA from added retirement income
 │   │   ├── rothConversion.ts    # Roth conversion math: fill-a-bracket amounts, convert-vs-not break-even
 │   │   ├── rothConversion.test.ts
@@ -184,6 +186,7 @@ retirement/
 │   │   ├── labels.ts            # Account/income type labels + plain-language scenario descriptions
 │   │   ├── labels.test.ts
 │   │   ├── theme.ts             # Reads, saves and applies the System / Light / Dark choice (localStorage, data-theme on <html>)
+│   │   ├── display.ts           # Reads, saves and applies the display settings (data-text, data-contrast, data-links, data-motion on <html>)
 │   │   ├── states.ts            # State names and codes, and matching typed text for StateSelect
 │   │   ├── states.test.ts
 │   │   ├── watchOuts.ts         # Tax and Medicare points in the typical-returns projection; mayUseRothEarly, assumesRothContributions
@@ -213,7 +216,8 @@ retirement/
 ├── e2e/
 │   ├── pages.spec.ts            # Browser checks for every page; expected numbers come from the same math the pages use
 │   ├── theme.spec.ts            # The System / Light / Dark switch; also runs in a second Firefox set to a dark device
-│   └── a11y.spec.ts             # axe-core (Lighthouse's engine) WCAG 2.2 AA checks, light and dark, every page and state
+│   ├── display.spec.ts          # The Display menu; the larger text must fit every page on every device
+│   └── a11y.spec.ts             # axe-core (Lighthouse's engine) WCAG 2.2 AA checks, light and dark, every page and state; again with more contrast and larger text (Chrome)
 ├── playwright.config.ts         # Devices, the local preview server, and the --live mode for willitlast.app
 ├── scripts/                     # Regenerate state tax rules from the Tax Foundation table (scripts/README.md)
 ├── vite.config.ts               # Vite + Tailwind + Vitest config. `base` = "/retirement/" for Pages, or `BASE_PATH` env.

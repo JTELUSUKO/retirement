@@ -83,6 +83,57 @@ body {
   }
 }
 
+/*
+ * Display settings (src/utils/display.ts), chosen in the Display menu and set on <html> before the first paint.
+ * Bigger text scales the root size: Tailwind's text and spacing are in rem, so the page grows like browser zoom.
+ */
+html[data-text="large"] {
+  font-size: 115%;
+}
+html[data-text="larger"] {
+  font-size: 130%;
+}
+
+/*
+ * More contrast: every grey used for text, borders and chart labels moves two steps toward the text colour (darker
+ * on light, lighter on dark). The printable summary is always light, so it always gets the light steps.
+ */
+html[data-contrast="more"],
+html[data-contrast="more"] .paper {
+  --color-slate-300: oklch(70.4% 0.04 256.788);
+  --color-slate-400: oklch(44.6% 0.043 257.281);
+  --color-slate-500: oklch(37.2% 0.044 257.287);
+  --color-slate-600: oklch(27.9% 0.041 260.031);
+  --color-slate-700: oklch(20.8% 0.042 265.755);
+  --chart-ink: #334155;
+}
+html[data-contrast="more"] {
+  @variant dark {
+    /* The dark-mode text greys move up; 600 and 700 keep their usual values (dark mode uses them as backgrounds) */
+    --color-slate-300: oklch(96.8% 0.007 247.896);
+    --color-slate-400: oklch(92.9% 0.013 255.508);
+    --color-slate-500: oklch(86.9% 0.022 252.894);
+    --color-slate-600: oklch(44.6% 0.043 257.281);
+    --color-slate-700: oklch(37.2% 0.044 257.287);
+    --chart-ink: #e2e8f0;
+  }
+}
+
+/* Underline links: every link outside the header (the header's tabs already look like buttons) */
+html[data-links="underline"] a:not(header a) {
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+}
+
+/* Stop animations: as the device's reduce-motion setting, for visitors who can't or don't change that */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
 /* "Look here" glow on the Free calculators button: three pulses on load, then still. None with reduced motion. */
 @keyframes attention {
   0%, 100% { box-shadow: 0 0 0 0 rgb(13 148 136 / 0); }
