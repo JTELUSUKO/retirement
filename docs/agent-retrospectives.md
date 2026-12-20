@@ -2,6 +2,21 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-12-20: Fix the five nits from the `/code-review medium` of the display menu (uncommitted)
+
+1. **What was difficult to find?** Which links are button-styled: nothing marks them, so "Underline links" could not
+   tell a call-to-action from a text link. They now carry `data-button` (the six calculator call-to-action links and
+   the entries in the Free calculators menu, not the cards in the footer); `data-tab` was the only such marker before.
+2. **What documentation was missing?** That More contrast redefines `--color-slate-*` for the whole page, so any
+   utility that uses a grey as a fill (disabled `PRIMARY` buttons) changes too, not only text and borders.
+3. **Which files required excessive exploration?** None; the review named file and line for each nit.
+4. **What caused unnecessary work?** The first version of the `SuccessGauge` fix set state inside an effect and added
+   an oxlint warning (`react(set-state-in-effect)`); it is now done during render. The disabled-button fix in light
+   mode also had to be undone in dark mode, because unlayered CSS beats Tailwind's layered utilities.
+5. **What improvement would save the most time next session?** Give button-styled links `data-button` when adding
+   them, and read a display setting in React code through `useReducedMotion` (`src/utils/display.ts`), not
+   `reducedMotion()`, so the component updates when the visitor changes it.
+
 ## 2026-12-07: Commit and push the display menu, then fix what review and the browser checks found (11f47e1..b70773c)
 
 1. **What was difficult to find?** Where the accessibility control is: it's the "Display settings" button

@@ -215,7 +215,7 @@ export function RothCalculator() {
 
         <a
           href="../"
-          className={CALL_TO_ACTION}
+          data-button className={CALL_TO_ACTION}
         >
           Plan conversions year by year in the free retirement planner →
         </a>

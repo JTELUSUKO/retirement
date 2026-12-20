@@ -177,7 +177,7 @@ export function FourPercentCalculator() {
             </p>
           </div>
 
-          <a href="../" className={CALL_TO_ACTION}>
+          <a href="../" data-button className={CALL_TO_ACTION}>
             Add Social Security, taxes and healthcare in the free retirement planner →
           </a>
         </section>

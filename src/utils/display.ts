@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 // Display settings: text size, more contrast, underlined links and no animation. Each is an attribute on <html> that
 // src/index.css styles; public/theme-init.js reads the same key and sets them before the first paint. Saved in this
 // browser only, like the theme (src/utils/theme.ts).
@@ -13,7 +15,8 @@ export interface Display {
 
 export const DEFAULT_DISPLAY: Display = { text: 'normal', contrast: false, underline: false, still: false }
 
-const KEY = 'retirement-display'
+export const KEY = 'retirement-display'
+const DISPLAY_EVENT = 'retirement-display-change'
 
 /** Attribute and value for each setting that's on; public/theme-init.js uses the same names. */
 export function displayAttributes(d: Display): Record<string, string | null> {
@@ -54,6 +57,8 @@ export function applyDisplay(d: Display) {
     if (value === null) document.documentElement.removeAttribute(name)
     else document.documentElement.setAttribute(name, value)
   }
+  // Lets parts of the page that read a setting in code (useReducedMotion) notice the change
+  window.dispatchEvent(new Event(DISPLAY_EVENT))
 }
 
 export function saveDisplay(d: Display) {
@@ -72,4 +77,23 @@ export const isDefault = (d: Display) =>
 export function reducedMotion() {
   if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-motion') === 'reduce') return true
   return (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) ?? false
+}
+
+const MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+/** reducedMotion() that re-renders the component when Stop animations or the device setting changes. */
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia?.(MOTION_QUERY)
+      window.addEventListener(DISPLAY_EVENT, notify)
+      query?.addEventListener?.('change', notify)
+      return () => {
+        window.removeEventListener(DISPLAY_EVENT, notify)
+        query?.removeEventListener?.('change', notify)
+      }
+    },
+    reducedMotion,
+    () => false,
+  )
 }

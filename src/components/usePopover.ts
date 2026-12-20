@@ -26,14 +26,15 @@ export function usePopover(maxWidth: number) {
     }
     place()
     window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, { passive: true })
+    // Capture: scrolls inside nested scroll boxes don't bubble to the window
+    window.addEventListener('scroll', place, { passive: true, capture: true })
     // The header moves without a resize or scroll when the text size changes (rem units), so watch it too
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
     observer?.observe(button.current!)
     observer?.observe(document.documentElement)
     return () => {
       window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place)
+      window.removeEventListener('scroll', place, { capture: true })
       observer?.disconnect()
     }
   }, [open, maxWidth])

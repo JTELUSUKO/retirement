@@ -145,7 +145,7 @@ export function ClaimingAgeCalculator() {
           </ScrollRegion>
         </div>
 
-        <a href="../" className={CALL_TO_ACTION}>
+        <a href="../" data-button className={CALL_TO_ACTION}>
           See how your claiming age fits your whole plan in the free retirement planner →
         </a>
       </section>

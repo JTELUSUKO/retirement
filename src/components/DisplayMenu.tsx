@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { applyDisplay, DEFAULT_DISPLAY, isDefault, savedDisplay, saveDisplay, type Display, type TextSize } from '../utils/display'
+import { applyDisplay, DEFAULT_DISPLAY, isDefault, KEY, savedDisplay, saveDisplay, type Display, type TextSize } from '../utils/display'
 import { Icon } from './Icons'
 import { tabClass } from './styles'
 import { usePopover } from './usePopover'
@@ -42,16 +42,19 @@ export function DisplayMenu() {
   useEffect(() => {
     const sync = () => {
       const saved = savedDisplay()
-      setDisplay(saved)
+      // Same choice as shown: keep the current state (no re-render)
+      setDisplay((current) => (JSON.stringify(current) === JSON.stringify(saved) ? current : saved))
       applyDisplay(saved)
     }
+    // Other keys (the plan itself is saved here too) don't matter; a null key means storage was cleared
+    const onStorage = (e: StorageEvent) => (e.key === KEY || e.key === null) && sync()
     const onShow = (e: PageTransitionEvent) => e.persisted && sync()
     // The page should match the menu even where public/theme-init.js didn't run (blocked or missing)
     applyDisplay(savedDisplay())
-    window.addEventListener('storage', sync)
+    window.addEventListener('storage', onStorage)
     window.addEventListener('pageshow', onShow)
     return () => {
-      window.removeEventListener('storage', sync)
+      window.removeEventListener('storage', onStorage)
       window.removeEventListener('pageshow', onShow)
     }
   }, [])

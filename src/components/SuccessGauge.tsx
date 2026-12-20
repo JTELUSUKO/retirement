@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BORDERLINE_PCT, STRONG_PCT, VERDICT_NOTE, VERDICT_WORD, verdictFor } from '../utils/levers'
-import { reducedMotion } from '../utils/display'
+import { useReducedMotion } from '../utils/display'
 
 // Half-circle dial for the chance the money lasts. The arc is drawn left (0%) to right (100%) around (100, 100).
 const R = 80
@@ -22,7 +22,9 @@ const TONE = {
 function useCountUp(target: number, ms = 450) {
   const [shown, setShown] = useState(target)
   const from = useRef(target)
-  const still = reducedMotion()
+  const still = useReducedMotion()
+  // While still, keep the shown value at the target so turning animations back on starts from it, not a stale count
+  if (still && shown !== target) setShown(target)
   useEffect(() => {
     if (still) {
       from.current = target

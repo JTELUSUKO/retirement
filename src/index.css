@@ -110,6 +110,13 @@ html[data-contrast="more"] .paper {
   --color-slate-700: oklch(20.8% 0.042 265.755);
   --chart-ink: #334155;
 }
+/* A disabled main button keeps its usual pale fill (slate-300 is darkened above), so its dark text stays readable */
+html[data-contrast="more"] .disabled\:bg-slate-300:disabled {
+  background-color: oklch(86.9% 0.022 252.894);
+}
+html[data-contrast="more"] .disabled\:text-slate-700:disabled {
+  color: oklch(37.2% 0.044 257.287);
+}
 html[data-contrast="more"] {
   @variant dark {
     /* The dark-mode text greys move up; 600 and 700 keep their usual values (dark mode uses them as backgrounds) */
@@ -119,11 +126,19 @@ html[data-contrast="more"] {
     --color-slate-600: oklch(44.6% 0.043 257.281);
     --color-slate-700: oklch(37.2% 0.044 257.287);
     --chart-ink: #e2e8f0;
+    /* Disabled main buttons go back to their dark-mode look, which the light-mode fix above would otherwise override */
+    .disabled\:bg-slate-300:disabled {
+      background-color: var(--color-slate-700);
+    }
+    .disabled\:text-slate-700:disabled {
+      color: var(--color-slate-200);
+    }
   }
 }
 
-/* Underline links: every link except the header's tabs (data-tab), which already look like buttons */
-html[data-links="underline"] a:not([data-tab]) {
+/* Underline links: every link except the header's tabs (data-tab) and the button-styled ones (data-button: the big
+   call-to-action links and the entries in the Free calculators menu), which already look like buttons */
+html[data-links="underline"] a:not([data-tab], [data-button]) {
   text-decoration-line: underline;
   text-underline-offset: 2px;
 }

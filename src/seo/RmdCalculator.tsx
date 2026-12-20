@@ -206,7 +206,7 @@ export function RmdCalculator() {
 
         <a
           href="../"
-          className={CALL_TO_ACTION}
+          data-button className={CALL_TO_ACTION}
         >
           See how RMDs fit your whole retirement in the free planner →
         </a>

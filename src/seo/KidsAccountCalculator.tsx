@@ -234,7 +234,7 @@ export function KidsAccountCalculator() {
               </p>
             </div>
 
-            <a href="../" className={CALL_TO_ACTION}>
+            <a href="../" data-button className={CALL_TO_ACTION}>
               Plan your own retirement in the free retirement planner →
             </a>
           </>

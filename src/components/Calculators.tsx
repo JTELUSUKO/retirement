@@ -12,9 +12,9 @@ const NewBadge = () => (
 )
 
 /** One calculator: icon, name (with a New badge) and a one-line description */
-function Entry({ calculator: c, onClick, className }: { calculator: (typeof CALCULATORS)[number]; onClick?: () => void; className: string }) {
+function Entry({ calculator: c, onClick, className, menu }: { calculator: (typeof CALCULATORS)[number]; onClick?: () => void; className: string; menu?: boolean }) {
   return (
-    <a href={c.path} onClick={onClick} className={`flex items-start gap-3 ${className}`}>
+    <a href={c.path} onClick={onClick} data-button={menu ? '' : undefined} className={`flex items-start gap-3 ${className}`}>
       <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
         <Icon name={c.icon} size={16} />
       </span>
@@ -70,7 +70,7 @@ export function CalculatorsMenu() {
           <ul>
             {CALCULATORS.map((c) => (
               <li key={c.path}>
-                <Entry calculator={c} onClick={() => setOpen(false)} className="rounded-md p-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800" />
+                <Entry calculator={c} menu onClick={() => setOpen(false)} className="rounded-md p-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800" />
               </li>
             ))}
           </ul>

@@ -160,7 +160,7 @@ export function MoneyLastCalculator() {
 
           <a
             href="../"
-            className={CALL_TO_ACTION}
+            data-button className={CALL_TO_ACTION}
           >
             Add Social Security, taxes and healthcare in the free retirement planner →
           </a>
