@@ -1,0 +1,212 @@
+{
+  "taxYear": 2027,
+  "cases": {
+    "retiree-thin": {
+      "successRate": 0.032,
+      "verdict": "at-risk",
+      "depletionAge": 82,
+      "savingsAtRetirement": 400000,
+      "leftTypical": 0,
+      "leftPoor": 0,
+      "lifetimeTax": 31774
+    },
+    "retiree-middle": {
+      "successRate": 0.767,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 750000,
+      "leftTypical": 235356,
+      "leftPoor": 0,
+      "lifetimeTax": 77627
+    },
+    "retiree-base": {
+      "successRate": 0.965,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 634994,
+      "leftPoor": 158078,
+      "lifetimeTax": 124584
+    },
+    "retiree-comfortable": {
+      "successRate": 1,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 2500000,
+      "leftTypical": 2806105,
+      "leftPoor": 1333535,
+      "lifetimeTax": 530497
+    },
+    "retiree-no-social-security": {
+      "successRate": 0.17,
+      "verdict": "at-risk",
+      "depletionAge": 87,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 0,
+      "leftPoor": 0,
+      "lifetimeTax": 86692
+    },
+    "claim-at-62": {
+      "successRate": 0.781,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 368836,
+      "leftPoor": 0,
+      "lifetimeTax": 114416
+    },
+    "claim-at-70": {
+      "successRate": 0.994,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 700070,
+      "leftPoor": 248062,
+      "lifetimeTax": 134206
+    },
+    "couple": {
+      "successRate": 0.822,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 365843,
+      "leftPoor": 0,
+      "lifetimeTax": 40999
+    },
+    "couple-survivor": {
+      "successRate": 0.829,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 359053,
+      "leftPoor": 0,
+      "lifetimeTax": 58996
+    },
+    "high-tax-state": {
+      "successRate": 0.964,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 613313,
+      "leftPoor": 152927,
+      "lifetimeTax": 140701
+    },
+    "mixed-accounts": {
+      "successRate": 0.979,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 734462,
+      "leftPoor": 202788,
+      "lifetimeTax": 48162
+    },
+    "pension": {
+      "successRate": 0.999,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 1148009,
+      "leftPoor": 518117,
+      "lifetimeTax": 222725
+    },
+    "healthcare-before-medicare": {
+      "successRate": 0.633,
+      "verdict": "at-risk",
+      "depletionAge": null,
+      "savingsAtRetirement": 1200000,
+      "leftTypical": 256651,
+      "leftPoor": 0,
+      "lifetimeTax": 162228
+    },
+    "guardrails": {
+      "successRate": 0.996,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 750000,
+      "leftTypical": 358747,
+      "leftPoor": 142697,
+      "lifetimeTax": 79099
+    },
+    "long-term-care": {
+      "successRate": 0.659,
+      "verdict": "at-risk",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 215928,
+      "leftPoor": 0,
+      "lifetimeTax": 150407
+    },
+    "annuity": {
+      "successRate": 0.997,
+      "verdict": "strong",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 709565,
+      "leftPoor": 290486,
+      "lifetimeTax": 147104
+    },
+    "roth-conversion": {
+      "successRate": 0.758,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 313320,
+      "leftPoor": 0,
+      "lifetimeTax": 126695
+    },
+    "saver-on-track": {
+      "successRate": 0.797,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1257980,
+      "leftTypical": 803389,
+      "leftPoor": 0,
+      "lifetimeTax": 209307
+    },
+    "saver-late-start": {
+      "successRate": 0.083,
+      "verdict": "at-risk",
+      "depletionAge": 80,
+      "savingsAtRetirement": 361493,
+      "leftTypical": 0,
+      "leftPoor": 0,
+      "lifetimeTax": 53287
+    },
+    "saver-college": {
+      "successRate": 0.705,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1068479,
+      "leftTypical": 517082,
+      "leftPoor": 0,
+      "lifetimeTax": 163427
+    },
+    "stress-crash": {
+      "successRate": 0.68,
+      "verdict": "at-risk",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 147796,
+      "leftPoor": 0,
+      "lifetimeTax": 68269
+    },
+    "stress-high-inflation": {
+      "successRate": 0.819,
+      "verdict": "borderline",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 293176,
+      "leftPoor": 0,
+      "lifetimeTax": 98137
+    },
+    "stress-long-term-care": {
+      "successRate": 0.659,
+      "verdict": "at-risk",
+      "depletionAge": null,
+      "savingsAtRetirement": 1000000,
+      "leftTypical": 215928,
+      "leftPoor": 0,
+      "lifetimeTax": 150407
+    }
+  }
+}

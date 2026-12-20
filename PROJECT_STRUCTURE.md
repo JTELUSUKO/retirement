@@ -60,6 +60,7 @@ retirement/
 │   │   ├── validation.ts        # Input checks (age order, ranges); results hidden until valid
 │   │   ├── validation.test.ts
 │   │   ├── testFixtures.ts      # Shared sample plans for tests
+│   │   ├── evals/               # Engine evals: 23 fixed plans (cases.ts) checked against saved results (golden.json)
 │   │   ├── socialSecurity.ts    # Benefit adjustment for claiming at ages 62–70
 │   │   ├── socialSecurity.test.ts
 │   │   └── index.ts             # Public exports of the engine

@@ -41,7 +41,10 @@ year's table. Regenerating them in January moves the label and the Tax Foundatio
 ## Check and release
 
 1. `npm test`: the engine tests use the config values, so expected numbers that changed need updating. Read each
-   failure; don't just accept the new number.
+   failure; don't just accept the new number. The engine evals (`src/engine/evals/`) will fail too, with a before and
+   after for each of 23 fixed plans (chance the money lasts, verdict, balances, lifetime tax). Check that each change
+   is explained by the new figures, then save them with `UPDATE_EVALS=1 npm test -- src/engine/evals` and commit the
+   `golden.json` diff.
 2. `npm run lint` and `npm run build` (no "Tax figures are for…" warning once `year` is updated).
 3. `npm run e2e` (its expected numbers follow the config, so it needs no edits), then look over the calculator pages'
    tax tables in a browser.

@@ -9,7 +9,9 @@ sessions are in `docs/agent-retrospectives.md`.
 
 - `npm run dev`: http://localhost:5173/retirement/
 - `npm run lint`: oxlint (the project doesn't use ESLint)
-- `npm test`: unit tests, a few seconds
+- `npm test`: unit tests, a few seconds. This includes the engine evals (`src/engine/evals/`): fixed plans checked
+  against saved numbers. If one fails, read the before and after; if the change is intended (a tax update, a fixed
+  bug), save with `UPDATE_EVALS=1 npm test -- src/engine/evals` and commit the `golden.json` diff.
 - `npm run build`: typecheck and build
 - `npm run e2e`: all local browser checks, slow. Save it for the end of a change. It builds with `BASE_PATH=/` first, so
   use it instead of running Playwright by hand, which tests whatever was built last.

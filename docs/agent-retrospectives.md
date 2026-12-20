@@ -2,6 +2,22 @@
 
 What slowed each working session down and what would help next time, newest first.
 
+## 2026-12-21: Engine evals: fixed plans checked against saved results (uncommitted)
+
+1. **What was difficult to find?** How the app runs a stress test: the long-term-care one does nothing inside
+   `evaluatePlan` alone, because `applyScenario` is what turns the care costs on. My first eval ran it without that step
+   and scored it the same as no stress at all (97%, identical to the base plan), which only showed up when I read the
+   saved numbers. `evaluatePlan` also started from the current calendar year, so any saved result would have drifted in
+   January; it now takes an optional `startYear`.
+2. **What documentation was missing?** That stress tests go through `applyScenario` before `evaluatePlan`.
+3. **Which files required excessive exploration?** None.
+4. **What caused unnecessary work?** Vitest doesn't typecheck, so a missing `survivorShare` on a pension in
+   `cases.ts` only failed in `npm run build`. I also wrote "25 plans" in three docs for 23.
+5. **What improvement would save the most time next session?** Read the generated numbers before saving them as
+   correct: a saved result only says the engine still does what it did. A rule that each stress test must lower the
+   score now catches the mistake above. Evals live in `src/engine/evals/`; `UPDATE_EVALS=1 npm test -- src/engine/evals`
+   saves new numbers (see `YEARLY_UPDATE.md`).
+
 ## 2026-12-20: Fix the five nits from the `/code-review medium` of the display menu (uncommitted)
 
 1. **What was difficult to find?** Which links are button-styled: nothing marks them, so "Underline links" could not

@@ -25,7 +25,8 @@ export interface PlanEvaluation {
 }
 
 /** Validate, then run the average-returns projection and the Monte Carlo, with an optional stress test. */
-export function evaluatePlan(plan: Plan, stress: StressTest = 'none'): PlanEvaluation {
+/** `startYear` is the calendar year the plan starts in (default: this year); the engine evals fix it so results don't drift. */
+export function evaluatePlan(plan: Plan, stress: StressTest = 'none', startYear?: number): PlanEvaluation {
   const issues = validatePlan(plan).map((i) => i.message)
   if (issues.length > 0) {
     return {
@@ -34,8 +35,8 @@ export function evaluatePlan(plan: Plan, stress: StressTest = 'none'): PlanEvalu
     }
   }
   const adjust = stressAdjust(plan, stress)
-  const projection = projectPlan(plan, undefined, adjust)
-  const monteCarlo = runMonteCarlo(plan, { adjust })
+  const projection = projectPlan(plan, startYear, adjust)
+  const monteCarlo = runMonteCarlo(plan, { adjust, startYear })
   const last = monteCarlo.years.at(-1)!
   const real = (pick: (y: ProjectionResult['years'][number]) => number) =>
     projection.years.reduce((sum, y) => sum + pick(y) / y.priceLevel, 0)
